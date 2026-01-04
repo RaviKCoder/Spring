@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="
+        http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+    <!-- bean definitions here -->
+
+
+	
+	<bean id="pay" class="com.example.demo.PaymentService">
+	<property name="paymentId" value="999"></property>
+	<property name="orderService" ref="ord"></property>
+	</bean>
+	
+		<bean id="ord" class="com.example.demo.OrderService">
+	<constructor-arg name="orderId" value="111"></constructor-arg>
+	<constructor-arg name="paymentService" ref="pay"></constructor-arg>
+	</bean>
+</beans>

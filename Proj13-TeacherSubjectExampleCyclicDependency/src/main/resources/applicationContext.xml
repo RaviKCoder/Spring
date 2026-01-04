@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="
+        http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+    <!-- bean definitions here -->
+
+<bean id="tech" class="com.example.demo.Teacher">
+<property name="subject" ref="sub"></property>
+<property name="name" value="Ravi"></property>
+</bean>
+
+<bean id="sub" class="com.example.demo.Subject">
+<property name="teacher" ref="tech"></property>
+<property name="subName" value="Java"></property>
+</bean>
+</beans>
