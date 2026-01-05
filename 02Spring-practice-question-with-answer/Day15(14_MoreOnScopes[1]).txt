@@ -1,0 +1,505 @@
+Task 1: Vehicle Rental System
+Problem Statement
+
+You are building a Vehicle Rental System where customers can rent Car, Bike, or Truck.
+
+Requirements
+
+VehicleService interface with rent(String customer) method.
+
+Implementations:
+
+CarRentalService → "Renting Car to <customer>" (singleton)
+
+BikeRentalService → "Renting Bike to <customer>" (prototype)
+
+TruckRentalService → "Renting Truck to <customer>" (singleton)
+
+Use @Qualifier in RentalManager to choose which vehicle to rent.
+
+👉 Each of these tasks will let you practice:
+
+Bean scopes (singleton vs prototype)
+
+@Qualifier for selecting specific implementation
+
+Expected Output
+
+If @Qualifier("bikeRentalService") is used in RentalManager:
+Output:
+Renting Bike to Raj Malhotra
+BikeRentalService (prototype) new instance? false
+CarRentalService (singleton) same instance? true
+
+If you switch the qualifier to "carRentalService" or "truckRentalService", the rental message will change accordingly.
+
+
+ANS:
+
+package com.ravi.sbeans;
+
+public interface VehicleService {
+	public void rent(String customer);
+}
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+
+@Component("carRentalService")
+@Scope("singleton")
+public class CarRentalService implements VehicleService{
+
+	@Override
+	public void rent(String customer) {
+		System.out.println("Renting Car to <"+customer+">");
+	}
+}
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+
+@Component("bikeRentalService")
+@Scope("prototype")
+public class BikeRentalService implements VehicleService{
+
+	@Override
+	public void rent(String customer) {
+		System.out.println("Renting Bike to <"+customer+">");
+		
+	
+	}
+
+}
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+
+@Component("truckRentalService")
+@Scope("singleton")
+public class TruckRentalService implements VehicleService{
+
+	@Override
+	public void rent(String customer) {
+		System.out.println("Renting Truck to <"+customer+">");
+	}
+
+}
+
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+
+import org.springframework.stereotype.Component;
+
+@Component("rentalManager")
+public class RentalManager {
+
+	@Autowired
+	@Qualifier("bikeRentalService")
+	VehicleService vehicleService1;
+	
+	@Autowired
+	@Qualifier("bikeRentalService")
+	VehicleService vehicleService2;
+	
+	@Autowired
+	@Qualifier("carRentalService")
+	VehicleService vehicleService3;
+	
+	@Autowired
+	@Qualifier("carRentalService")
+	VehicleService vehicleService4;
+	
+	public void givenInRent(String customer) {
+		vehicleService1.rent(customer);
+		
+		System.out.println("BikeRentalService (prototype) new instance? "+(vehicleService1.hashCode()==vehicleService2.hashCode()));
+		System.out.println("CarRentalService (singleton) same instance? "+(vehicleService3.hashCode()==vehicleService4.hashCode()));
+	}
+
+
+}
+
+
+
+
+package com.ravi.cnfg;
+
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+@ComponentScan(basePackages = "com.ravi.sbeans")
+public class AppConfig {
+
+}
+
+
+
+
+package com.ravi.main;
+
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+import com.ravi.cnfg.AppConfig;
+import com.ravi.sbeans.RentalManager;
+
+public class Main {
+
+	public static void main(String[] args) {
+		try(AnnotationConfigApplicationContext ac=new AnnotationConfigApplicationContext(AppConfig.class);){
+			RentalManager rentalManager = ac.getBean(RentalManager.class);
+			rentalManager.givenInRent("Rajesh kumar");
+			
+		}catch(Exception e) {
+			e.printStackTrace();
+		}
+
+	}
+
+}
+
+
+
+
+
+
+----------------------------------------------------
+
+Task 2: Document Storage System
+Problem Statement
+
+You are creating a system to store documents into Local File System, Cloud Storage, or Database.
+
+Requirements
+
+StorageService interface with store(String fileName) method.
+
+Implementations:
+
+FileSystemStorageService → "Storing <fileName> in Local File System" (singleton)
+
+CloudStorageService → "Storing <fileName> in Cloud Storage" (prototype)
+
+DatabaseStorageService → "Storing <fileName> in Database" (singleton)
+
+Use @Qualifier in StorageManager to inject desired storage type.
+
+
+ANS:
+
+package com.ravi.sbeans;
+
+public interface StorageService {
+	public void store(String fileName) ;
+}
+
+
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+
+@Component("fileSystemStorageService")
+@Scope("singleton")
+public class FileSystemStorageService implements StorageService{
+
+	@Override
+	public void store(String fileName) {
+		System.out.println("Storing <"+fileName+"> in Local File System");
+		
+	}
+
+}
+
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+
+@Component("CloudStorageService")
+@Scope("prototype")
+public class CloudStorageService implements StorageService{
+
+	@Override
+	public void store(String fileName) {
+		System.out.println("Storing <"+fileName+"> in Cloud Storage");
+		
+	}
+
+}
+
+
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+
+@Component("DatabaseStorageService")
+@Scope("singleton")
+public class DatabaseStorageService implements StorageService{
+
+	@Override
+	public void store(String fileName) {
+		System.out.println("Storing <"+fileName+"> in Database");
+	}
+
+}
+
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Component;
+
+@Component("storageManager")
+public class StorageManager {
+
+	@Autowired
+	@Qualifier("fileSystemStorageService")
+	StorageService storageService;
+	
+	public void giveStorage(String fileName) {
+		storageService.store(fileName);
+	}
+}
+
+
+
+
+
+package com.ravi.cnfg;
+
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+@ComponentScan(basePackages = "com.ravi.sbeans")
+public class AppConfig {
+
+}
+
+
+
+
+
+package com.ravi.main;
+
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+import com.ravi.cnfg.AppConfig;
+import com.ravi.sbeans.StorageManager;
+
+public class Main {
+	public static void main(String[] args) {
+	try(AnnotationConfigApplicationContext ac=new AnnotationConfigApplicationContext(AppConfig.class);){
+		StorageManager storageManager = ac.getBean(StorageManager.class);
+		storageManager.giveStorage("abc.pdf");
+	}catch(Exception e) {
+		e.printStackTrace();
+	}
+}
+}
+
+----------------------------------------------------
+
+🔹 Task 3: Travel Booking System
+Problem Statement
+
+You are creating a booking system that allows travel by Bus, Train, or Flight.
+
+Requirements
+
+TransportService interface with book(String source, String destination) method.
+
+Implementations:
+
+BusTransportService → "Booking Bus from <source> to <destination>" (singleton)
+
+TrainTransportService → "Booking Train from <source> to <destination>" (prototype)
+
+FlightTransportService → "Booking Flight from <source> to <destination>" (singleton)
+
+Use @Qualifier in BookingManager to select travel mode.
+
+
+ANS:
+
+package com.ravi.sbeans;
+
+public interface TransportService {
+	public void book(String source, String destination);
+}
+
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+
+@Component
+@Scope("singleton")
+public class BusTransportService implements TransportService{
+
+	@Override
+	public void book(String source, String destination) {
+		System.out.println("Booking Bus from <"+source+"> to <"+destination+">");
+		
+	}
+
+}
+
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+
+@Component("TrainTransportService")
+@Scope("prototype")
+public class TrainTransportService implements TransportService{
+
+	@Override
+	public void book(String source, String destination) {
+		System.out.println("Booking Train from <"+source+"> to <"+destination+">" );
+		
+	}
+
+}
+
+
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+
+@Component("FlightTransportService")
+@Scope("singleton")
+public class FlightTransportService implements TransportService{
+
+	@Override
+	public void book(String source, String destination) {
+		System.out.println("Booking Flight from <"+source+"> to <"+destination+">");
+		
+	}
+
+}
+
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+
+import org.springframework.stereotype.Component;
+
+@Component("BookingManager")
+public class BookingManager {
+	
+	@Autowired
+	@Qualifier("TrainTransportService")
+	TransportService transportService1;
+	
+	@Autowired
+	@Qualifier("TrainTransportService")
+	TransportService transportService2;
+	
+	public void bookTravel(String source,String destination) {
+		transportService1.book(source, destination);
+		
+		System.out.println("TrainTransport (prototype) new instance? "+(transportService1.hashCode()==transportService2.hashCode()));
+	}
+}
+
+
+
+
+
+package com.ravi.cnfg;
+
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+
+
+@Configuration
+@ComponentScan(basePackages = "com.ravi.sbeans")
+public class AppConfig {
+
+}
+
+
+
+
+
+package com.ravi.main;
+
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+import com.ravi.cnfg.AppConfig;
+import com.ravi.sbeans.BookingManager;
+
+public class Main {
+
+	public static void main(String[] args) {
+		try(AnnotationConfigApplicationContext ac=new AnnotationConfigApplicationContext(AppConfig.class);){
+			BookingManager bookingManager = ac.getBean(BookingManager.class);
+			bookingManager.bookTravel("Hyd", "Delhi");
+		}catch(Exception e) {
+			e.printStackTrace();
+		}
+
+	}
+
+}
+
+
+
+

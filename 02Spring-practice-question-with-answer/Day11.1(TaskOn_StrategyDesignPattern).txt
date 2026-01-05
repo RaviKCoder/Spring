@@ -1,0 +1,585 @@
+Task 1 — Discount Calculation System
+
+Objective:
+Use the Strategy Design Pattern in Spring Core to apply different discount strategies based on customer type.
+
+Class-wise Design:
+
+DiscountStrategy (Interface)
+
+Method: double calculateDiscount(double amount)
+
+RegularCustomerDiscount (Concrete Strategy)
+
+Implements: DiscountStrategy
+
+Provides 5% discount.
+
+PremiumCustomerDiscount (Concrete Strategy)
+
+Implements: DiscountStrategy
+
+Provides 10% discount.
+
+EliteCustomerDiscount (Concrete Strategy)
+
+Implements: DiscountStrategy
+
+Provides 15% discount.
+
+BillingService (Context Class)
+
+Has a reference to DiscountStrategy.
+
+Method: generateBill(double amount)
+
+AppConfig (Configuration Class)
+
+Declares beans for all discount types.
+
+MainApp (Client Class)
+
+User chooses customer type (Regular, Premium, Elite).
+
+Spring injects correct strategy and displays final bill.
+
+🧾 Expected Console Output:
+Enter purchase amount: 1000
+Enter customer type (regular/premium/elite): premium
+
+Original Amount: ₹1000.0  
+Discount Applied: ₹100.0  
+Final Payable Amount: ₹900.0
+
+ANS:
+
+package com.ravi.sbeans;
+
+public interface DiscountStrategy {
+	double calculateDiscount(double amount);
+}
+
+
+package com.ravi.sbeans;
+
+import org.springframework.stereotype.Component;
+
+@Component("regularCustomerDiscount")
+public class RegularCustomerDiscount implements DiscountStrategy{
+
+	@Override
+	public double calculateDiscount(double amount) {
+		
+		return amount*0.05;
+	}
+}
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.stereotype.Component;
+
+@Component("premiumCustomerDiscount")
+public class PremiumCustomerDiscount implements DiscountStrategy{
+
+	@Override
+	public double calculateDiscount(double amount) {
+		
+		return amount*0.1;
+	}
+}
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.stereotype.Component;
+
+@Component("eliteCustomerDiscount")
+public class EliteCustomerDiscount implements DiscountStrategy{
+
+	@Override
+	public double calculateDiscount(double amount) {
+		
+		return (amount*15)/100;
+	}
+}
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Component;
+
+@Component("billingService")
+public class BillingService {
+
+	@Autowired
+	@Qualifier("premiumCustomerDiscount")
+	DiscountStrategy discountStrategy;
+	
+	public void generateBill(double amount) {
+		System.out.println("Original Amount: "+amount);
+		double discount=discountStrategy.calculateDiscount(amount);
+		System.out.println("Discount Applied: "+discount);
+		System.out.println("Final Payable Amount: "+(amount-discount));
+	}
+}
+
+
+
+
+package com.ravi.cnfg;
+
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.stereotype.Component;
+
+@Configuration
+@ComponentScan(basePackages = "com.ravi.sbeans")
+public class AppConfig {
+
+}
+
+
+
+
+package com.ravi.main;
+
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+import com.ravi.cnfg.AppConfig;
+import com.ravi.sbeans.BillingService;
+
+public class MainApp {
+
+	public static void main(String[] args) {
+		AnnotationConfigApplicationContext ac=new AnnotationConfigApplicationContext(AppConfig.class);
+		BillingService billingService = ac.getBean(BillingService.class);
+		billingService.generateBill(1000.0);
+	}
+}
+=========================================================================================
+Task 2 — Electricity Bill Calculation System
+Objective:
+
+Demonstrate how Strategy Pattern helps to calculate electricity bills for different consumer types — Residential, Commercial, and Industrial.
+
+Class-wise Design:
+1. BillingStrategy (Interface)
+
+Method:
+
+double calculateBill(double units);
+
+2. ResidentialBilling (Concrete Strategy)
+
+Implements: BillingStrategy
+
+Rate: ₹5 per unit.
+
+3. CommercialBilling (Concrete Strategy)
+
+Implements: BillingStrategy
+
+Rate: ₹8 per unit.
+
+4. IndustrialBilling (Concrete Strategy)
+
+Implements: BillingStrategy
+
+Rate: ₹10 per unit.
+
+5. ElectricityBillingSystem (Context Class)
+
+Holds reference to BillingStrategy.
+
+Method:
+
+void showBill(double units);
+
+6. AppConfig (Configuration Class)
+
+Declares beans for all billing strategies.
+
+7. MainApp (Client Class)
+
+Takes user input (customer type + units consumed).
+
+Injects correct strategy and displays final bill.
+
+🧾 Expected Console Output:
+Enter customer type (residential/commercial/industrial): industrial
+Enter total units consumed: 250
+
+Customer Type: Industrial
+Units Consumed: 250
+Rate per Unit: ₹10
+Total Bill Amount: ₹2500.0
+
+ANS:
+
+package com.ravi.sbeans;
+
+public interface BillingStrategy {
+	double calculateBill(double units);
+}
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.stereotype.Component;
+
+@Component("residentialBilling")
+public class ResidentialBilling implements BillingStrategy{
+
+	@Override
+	public double calculateBill(double units) {
+		
+		return 5*units;
+	}
+}
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.stereotype.Component;
+
+@Component("commercialBilling")
+public class CommercialBilling implements BillingStrategy{
+
+	@Override
+	public double calculateBill(double units) {
+		
+		return 8*units;
+	}
+}
+
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.stereotype.Component;
+
+@Component("industrialBilling")
+public class IndustrialBilling implements BillingStrategy{
+
+	@Override
+	public double calculateBill(double units) {
+		
+		return 10*units;
+	}
+}
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.stereotype.Component;
+
+@Component("electricityBillingSystem")
+public class ElectricityBillingSystem {
+
+	BillingStrategy billingStrategy;
+	
+	
+	public void setBillingStrategy(BillingStrategy billingStrategy) {
+		this.billingStrategy = billingStrategy;
+	}
+
+
+	public void showBill(double units) {
+	
+		System.out.println("Total Bill Amount: "+billingStrategy.calculateBill(units));
+	}
+}
+
+
+
+
+package com.ravi.confg;
+
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+@ComponentScan(basePackages = "com.ravi.sbeans")
+public class AppConfig {
+
+}
+
+
+
+package com.ravi.main;
+
+import java.util.Scanner;
+
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+import com.ravi.confg.AppConfig;
+import com.ravi.sbeans.CommercialBilling;
+import com.ravi.sbeans.ElectricityBillingSystem;
+import com.ravi.sbeans.IndustrialBilling;
+import com.ravi.sbeans.ResidentialBilling;
+
+public class MainApp {
+
+	public static void main(String[] args) {
+		AnnotationConfigApplicationContext ac=new AnnotationConfigApplicationContext(AppConfig.class);
+		ElectricityBillingSystem electricityBillingSystem = ac.getBean(ElectricityBillingSystem.class);
+		
+		Scanner sc=new Scanner(System.in);
+		System.out.print("Enter customer type (residential/commercial/industrial): ");
+		String customerType=sc.nextLine();
+		System.out.print("Enter Units consumed :");
+		double unitConsumed=sc.nextDouble();
+		System.out.print("Rate per unit: ");
+		double unit=sc.nextDouble();
+		
+		if(customerType.equalsIgnoreCase("residential"))
+		{
+			ResidentialBilling residentialBilling = ac.getBean(ResidentialBilling.class);
+			System.out.println("Customer Type: "+customerType);
+			System.out.println("Units Consumed: "+unitConsumed);
+			System.out.println("Rate per Unit: "+unit);
+			electricityBillingSystem.setBillingStrategy(residentialBilling);
+			electricityBillingSystem.showBill(unitConsumed);
+		}
+		
+		else if(customerType.equalsIgnoreCase("commercial"))
+		{
+			CommercialBilling commercialBilling = ac.getBean(CommercialBilling.class);
+			System.out.println("Customer Type: "+customerType);
+			System.out.println("Units Consumed: "+unitConsumed);
+			System.out.println("Rate per Unit: "+unit);
+			electricityBillingSystem.setBillingStrategy(commercialBilling);
+			electricityBillingSystem.showBill(unitConsumed);
+		}
+		
+		else if(customerType.equalsIgnoreCase("industrial"))
+		{
+			IndustrialBilling industrialBilling = ac.getBean(IndustrialBilling.class);
+			System.out.println("Customer Type: "+customerType);
+			System.out.println("Units Consumed: "+unitConsumed);
+			System.out.println("Rate per Unit: "+unit);
+			electricityBillingSystem.setBillingStrategy(industrialBilling);
+			electricityBillingSystem.showBill(unitConsumed);
+		}
+		else {
+			throw new IllegalArgumentException("Invalid argument");
+		}	
+	}
+}
+
+=================================================================================================
+🎯 Task 3 — Notification Sending System
+Objective:
+
+Showcase use of Strategy Pattern to send notifications using Email, SMS, or WhatsApp dynamically in a Spring Core application.
+
+Class-wise Design:
+
+NotificationStrategy (Interface)
+
+Method: void send(String message)
+
+EmailNotification (Concrete Strategy)
+
+Implements: NotificationStrategy
+
+Sends message via Email.
+
+SMSNotification (Concrete Strategy)
+
+Implements: NotificationStrategy
+
+Sends message via SMS.
+
+WhatsAppNotification (Concrete Strategy)
+
+Implements: NotificationStrategy
+
+Sends message via WhatsApp.
+
+NotificationService (Context Class)
+
+Holds a reference to NotificationStrategy.
+
+Method: notifyUser(String message)
+
+AppConfig (Configuration Class)
+
+Declares beans for all notification types.
+
+NotificationApp (Main Class)
+
+User chooses channel (email/sms/whatsapp).
+
+Spring injects appropriate strategy and executes it.
+
+🧾 Expected Console Output:
+Enter notification type (email/sms/whatsapp): whatsapp
+Enter message: "Your order has been shipped!"
+
+Notification sent successfully via WhatsApp:
+Your order has been shipped!
+
+
+ANS:
+
+package com.ravi.sbeans;
+public interface NotificationStrategy {
+	void send(String message);
+}
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.stereotype.Component;
+
+@Component("emailNotification")
+public class EmailNotification implements NotificationStrategy{
+
+	@Override
+	public void send(String message) {
+		System.out.println("Notification sent successfully via email:");
+		System.out.println(message);
+	}
+}
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.stereotype.Component;
+
+@Component("smsNotification")
+public class SMSNotification implements NotificationStrategy{
+
+	@Override
+	public void send(String message) {
+		System.out.println("Notification sent successfully via sms:");
+		System.out.println(message);
+	}
+}
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.stereotype.Component;
+
+@Component("whatsAppNotification")
+public class WhatsAppNotification implements NotificationStrategy{
+
+	@Override
+	public void send(String message) {
+		System.out.println("Notification sent successfully via whatsapp:");
+		System.out.println(message);
+	}
+}
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.stereotype.Component;
+
+@Component("notificationService")
+public class NotificationService {
+	
+	NotificationStrategy notificationStrategy;
+	
+	
+	public void setNotificationStrategy(NotificationStrategy notificationStrategy) {
+		this.notificationStrategy = notificationStrategy;
+	}
+
+
+	public void notifyUser(String message) {
+		notificationStrategy.send(message);
+	}
+}
+
+
+
+
+package com.ravi.cnfg;
+
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+@ComponentScan(basePackages = "com.ravi.sbeans")
+public class AppConfig {
+
+}
+
+
+
+
+package com.ravi.main;
+
+import java.util.Scanner;
+
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+import com.ravi.cnfg.AppConfig;
+import com.ravi.sbeans.EmailNotification;
+import com.ravi.sbeans.NotificationService;
+import com.ravi.sbeans.SMSNotification;
+import com.ravi.sbeans.WhatsAppNotification;
+
+public class NotificationApp {
+
+	public static void main(String[] args) {
+		Scanner sc=new Scanner(System.in);
+		System.out.print("Enter notification type (email/sms/whatsapp): ");
+		String notificationType=sc.nextLine();
+		System.out.print("Enter message: ");
+		String message=sc.nextLine();
+		AnnotationConfigApplicationContext ac=new AnnotationConfigApplicationContext(AppConfig.class);
+		NotificationService notificationService = ac.getBean(NotificationService.class);
+		if(notificationType.equalsIgnoreCase("email"))
+		{
+			EmailNotification emailNotification = ac.getBean(EmailNotification.class);
+			notificationService.setNotificationStrategy(emailNotification);
+			notificationService.notifyUser(message);
+		}
+		else if(notificationType.equalsIgnoreCase("sms")) {
+			SMSNotification smsNotification = ac.getBean(SMSNotification.class);
+			notificationService.setNotificationStrategy(smsNotification);
+			notificationService.notifyUser(message);
+		}
+		else if(notificationType.equalsIgnoreCase("whatsapp")) {
+			WhatsAppNotification whatsAppNotification = ac.getBean(WhatsAppNotification.class);
+			notificationService.setNotificationStrategy(whatsAppNotification);
+			notificationService.notifyUser(message);
+		}
+		else {
+			throw new IllegalArgumentException("Invalid input");
+		}
+		
+	}
+
+}
+
+
+
+
+

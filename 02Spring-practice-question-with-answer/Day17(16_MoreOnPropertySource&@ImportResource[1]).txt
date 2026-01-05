@@ -1,0 +1,797 @@
+Que 1 :
+=======
+
+Spring Core Task — Payment Gateway System
+🧩 Scenario:
+
+A shopping application offers multiple payment options:
+Credit Card, UPI, PayPal, and NetBanking.
+
+Depending on user preference, the system should automatically choose the payment type at runtime — without changing Java code.
+The selection must come from an external .properties file.
+
+🎯 Goal:
+
+Use Spring annotations and XML together to inject the correct payment method dynamically.
+
+⚙️ Instructions:
+
+-> Create an interface IPayment with one method:
+
+String pay(double amount);
+
+
+-> Create 4 classes that implement this interface:
+
+CreditCardPayment
+
+UPIPayment
+
+PayPalPayment
+
+NetBankingPayment
+
+Each should print a different message (e.g., “Payment done via UPI”).
+
+-> Create a dependent class PaymentProcessor:
+
+Inject an IPayment reference using
+
+@Autowired
+@Qualifier("selectedPayment")
+
+
+Add a method processPayment(String customer, double amount)
+that prints the customer name and payment message.
+
+-> Create a .properties file (e.g., payment.properties):
+
+payment.mode=upi
+
+
+-> Create an XML file to:
+
+Load the properties file
+
+Create an alias dynamically using:
+
+<alias name="${payment.mode}" alias="selectedPayment"/>
+
+
+-> Use a @Configuration class to:
+
+Enable @ComponentScan
+
+Import the XML using @ImportResource
+
+-> In your main class:
+
+Load the Spring context
+
+Get the PaymentProcessor bean
+
+Call the processPayment() method.
+
+🧾 Expected Output:
+
+If the property is payment.mode=upi
+
+Customer: Juber → Payment of ₹5000.0 made via UPI.
+
+
+If changed to payment.mode=credit
+
+Customer: Juber → Payment of ₹5000.0 made via Credit Card.
+
+
+ANS:
+
+package com.ravi.sbeans;
+
+public interface IPayment {
+	String pay(double amount);
+}
+
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.stereotype.Component;
+
+@Component("creditCardPayment")
+public class CreditCardPayment implements IPayment{
+
+	@Override
+	public String pay(double amount) {
+		
+		return "Payment of "+amount+" made via Credit Card";
+	}
+
+}
+
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.stereotype.Component;
+
+@Component("uPIPayment")
+public class UPIPayment implements IPayment{
+
+	@Override
+	public String pay(double amount) {
+		
+		return "Payment of "+amount+" made via UPI Payment";
+	}
+
+}
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.stereotype.Component;
+
+@Component("payPalPayment")
+public class PayPalPayment implements IPayment{
+
+	@Override
+	public String pay(double amount) {
+		
+		return "Payment of "+amount+" made via PayPal Payment";
+	}
+
+}
+
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.stereotype.Component;
+
+@Component("netBankingPayment")
+public class NetBankingPayment implements IPayment{
+
+	@Override
+	public String pay(double amount) {
+		
+		return "Payment of "+amount+" made via NetBanking Payment";
+	}
+
+}
+
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Component;
+
+@Component("paymentProcessor")
+public class PaymentProcessor {
+	
+	@Autowired
+	@Qualifier("selectedPayment")
+	IPayment iPayment;
+	
+	public void processPayment(String customer, double amount) {
+		System.out.print(customer+" ");
+		String pay = iPayment.pay(amount);
+		System.out.println(pay);
+	}
+}
+
+
+
+
+payment.mode=uPIPayment
+
+
+
+
+
+<?xml version="1.0" encoding="UTF-8"?>
+    <beans xmlns="http://www.springframework.org/schema/beans"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xmlns:context="http://www.springframework.org/schema/context"
+           xsi:schemaLocation="http://www.springframework.org/schema/beans
+                               http://www.springframework.org/schema/beans/spring-beans.xsd
+                               http://www.springframework.org/schema/context
+                               http://www.springframework.org/schema/context/spring-context.xsd">
+                               
+                               <context:property-placeholder location="com/ravi/commons/payment.properties"/>
+                               
+                               <alias name="${payment.mode}" alias="selectedPayment"/>
+    </beans>
+
+
+
+
+
+package com.ravi.cnfg;
+
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.ImportResource;
+
+@Configuration
+@ComponentScan(basePackages = {"com.ravi"})//@ComponentScan(basePackages = {"com.ravi.sbeans","com.ravi.commons"})
+@ImportResource("com/ravi/xml/applicationContext.xml")
+public class AppConfig {
+
+}
+
+
+
+
+package com.ravi.main;
+
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+import com.ravi.cnfg.AppConfig;
+import com.ravi.sbeans.PaymentProcessor;
+
+public class Main {
+
+	public static void main(String[] args) {
+		try(AnnotationConfigApplicationContext ac=new AnnotationConfigApplicationContext(AppConfig.class);){
+			PaymentProcessor paymentProcessor = ac.getBean(PaymentProcessor.class);
+			paymentProcessor.processPayment("Ravi", 5000.0);
+		}catch(Exception e) {
+			e.printStackTrace();
+		}
+
+	}
+
+}
+=========================================
+
+Que 2 :
+========
+Student Marks Analyzer System
+
+🏫 Scenario
+
+The company wants to analyze the results of students from different streams.
+Each student has multiple subject marks, and depending on the stream type (Science or Commerce), the grading criteria vary.
+
+To make the system flexible, the grading type should be selected dynamically from an external .properties file, without changing the Java code.
+
+⚙️ Requirements
+1️] Define a Grading Interface
+
+Create an interface IGradingSystem with a method:
+
+String calculateGrade(double[] marks);
+
+
+This method should take an array of marks and return the final grade based on the stream.
+
+2️] Create Two Implementations
+
+ScienceGrading class (bean id = science)
+
+Use the following grading logic based on average marks:
+
+Average Marks	Grade
+90 and above	A+
+75–89	A
+60–74	B
+40–59	C
+Below 40	Fail
+
+CommerceGrading class (bean id = commerce)
+
+Use this logic:
+
+Average Marks	Grade
+85 and above	A+
+70–84	A
+55–69	B
+35–54	C
+Below 35	Fail
+
+3️] Create a Student Bean
+
+Annotate the class with @Component("student")
+
+Inject the following using @Value:
+
+student.name
+
+student.marks (as an array)
+
+Inject the appropriate grading bean using:
+
+@Autowired
+
+@Qualifier("selectedGrading")
+
+Implement a method:
+
+public void showResult()
+
+
+that displays:
+
+Student Name: <name>
+Marks: [..]
+Final Grade: <calculated grade>
+
+4️] Create Property File student.properties
+
+Include:
+
+student.name=Riya
+student.marks=85,90,88,92,80
+grading.id=science
+
+5️] Create XML Configuration applicationcontext.xml
+
+Load the .properties file using:
+
+<context:property-placeholder location="classpath:student.properties"/>
+
+Dynamically alias the grading bean:
+
+<alias name="${grading.id}" alias="selectedGrading"/>
+
+6️] Create Java Config Class AppConfig.java
+
+Annotate with:
+
+@Configuration
+@ComponentScan("com.school")
+@ImportResource("classpath:applicationcontext.xml")
+@PropertySource("classpath:student.properties")
+
+7️] Write the Main Class
+
+In SchoolMain.java, load the context and invoke the showResult() method.
+
+Expected output for the above property file:
+
+Student Name: Riya
+Marks: [85.0, 90.0, 88.0, 92.0, 80.0]
+Final Grade: A+
+
+ANS:
+
+package com.ravi.sbeans;
+
+public interface IGradingSystem {
+	public String calculateGrade(int[] marks);
+}
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.stereotype.Component;
+
+@Component("science")
+public class ScienceGrading implements IGradingSystem{
+
+	@Override
+	public String calculateGrade(int[] marks) {
+		int totalMarks=0;
+		for(int mark:marks)
+		{
+			totalMarks=totalMarks+mark;
+		}
+		int average=totalMarks/marks.length;
+		if(average>90) {
+			return "A+";
+		}
+		else if(average>=75 && average<=90) {
+			return "A";
+		}
+		else if(average>=60 && average<=74) {
+			return "B";
+		}
+		else if(average>=40 && average<=59) {
+			return "C";
+		}
+		else {
+			return "Fail";
+		}
+		
+	}
+
+}
+
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.stereotype.Component;
+
+@Component("commerce")
+public class CommerceGrading implements IGradingSystem{
+
+	@Override
+	public String calculateGrade(int[] marks) {
+		int totalMarks=0;
+		for(int mark:marks)
+		{
+			totalMarks=totalMarks+mark;
+		}
+		int average=totalMarks/marks.length;
+		
+		if(average>85) {
+			return "A+";
+		}
+		else if(average>=70 && average<=84) {
+			return "A";
+		}
+		else if(average>=55 && average<=69) {
+			return "B";
+		}
+		else if(average>=35 && average<=54) {
+			return "C";
+		}
+		else {
+			return "Fail";
+		}
+		
+	}
+
+}
+
+
+
+
+
+
+student.name=Riya
+student.marks=85,90,88,92,80
+grading.id=science
+
+
+
+
+
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xsi:schemaLocation="
+            http://www.springframework.org/schema/beans
+            https://www.springframework.org/schema/beans/spring-beans.xsd
+            http://www.springframework.org/schema/context
+            https://www.springframework.org/schema/context/spring-context.xsd">
+
+    <!-- Correct way to load the property file -->
+    <context:property-placeholder location="com/ravi/commons/student.properties"/>
+
+    <!-- Correct dynamic alias -->
+    <alias name="${grading.id}" alias="selectedGrading"/>
+
+</beans>
+
+
+
+
+
+
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xsi:schemaLocation="
+            http://www.springframework.org/schema/beans
+            https://www.springframework.org/schema/beans/spring-beans.xsd
+            http://www.springframework.org/schema/context
+            https://www.springframework.org/schema/context/spring-context.xsd">
+
+    <!-- Correct way to load the property file -->
+    <context:property-placeholder location="com/ravi/commons/student.properties"/>
+
+    <!-- Correct dynamic alias -->
+    <alias name="${grading.id}" alias="selectedGrading"/>
+
+</beans>
+
+
+
+
+
+package com.ravi.cnfg;
+
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.ImportResource;
+import org.springframework.context.annotation.PropertySource;
+
+@Configuration
+@ComponentScan(basePackages = "com.ravi.sbeans")
+@ImportResource("classpath:com/ravi/xmlfile/applicationContext.xml")
+@PropertySource("classpath:com/ravi/commons/student.properties")
+public class AppConfig {
+
+}
+
+
+
+
+
+package com.ravi.main;
+
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+import com.ravi.cnfg.AppConfig;
+import com.ravi.sbeans.Student;
+
+public class Main {
+
+	public static void main(String[] args) {
+		try(AnnotationConfigApplicationContext ac=new AnnotationConfigApplicationContext(AppConfig.class);){
+			Student student = ac.getBean(Student.class);
+			student.showResult();
+		}catch(Exception e) {
+			e.printStackTrace();
+		}
+	}
+}
+
+
+=========================================
+
+Que 3 :
+=======
+
+Task: Satellite Communication System
+🧩 Scenario:
+
+You are developing a system for ISRO to manage different types of communication satellites.
+Each satellite (like WeatherSatellite, NavigationSatellite, CommunicationSatellite, and ResearchSatellite) transmits different types of signals.
+
+The system should dynamically decide which satellite to activate based on configuration — without changing the source code.
+
+
+⚙️ Requirements:
+
+Create an interface:
+ISatellite
+
+String transmitSignal(String location);
+
+
+Implementations:
+
+WeatherSatellite → "Transmitting weather data to <location>"
+
+NavigationSatellite → "Transmitting GPS data to <location>"
+
+CommunicationSatellite → "Transmitting communication signals to <location>"
+
+ResearchSatellite → "Transmitting space research data to <location>"
+
+Create a controller class:
+SatelliteControlCenter
+
+It should have an ISatellite dependency.
+
+Inject using @Autowired and @Qualifier.
+
+Add a properties file (satellite.properties):
+
+satellite.id=communication
+
+
+XML alias mapping (applicationcontext.xml):
+
+<alias name="${satellite.id}" alias="selectedSatellite"/>
+
+
+Configuration class:
+
+Use @Configuration, @ComponentScan("yourpackage"), and @ImportResource to load the XML file.
+
+Main class:
+
+Load Spring context.
+
+Get SatelliteControlCenter bean.
+
+Call a method like activateSatellite("India Station").
+
+
+🧾 Expected Output Example:
+
+If satellite.id=weather
+
+Transmitting weather data to India Station
+
+
+If satellite.id=communication
+
+Transmitting communication signals to India Station
+
+
+
+ANS:
+package com.ravi.sbeans;
+
+public interface ISatellite {
+	String transmitSignal(String location);
+}
+
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.stereotype.Component;
+
+@Component("weatherSatellite")
+public class WeatherSatellite implements ISatellite{
+
+	@Override
+	public String transmitSignal(String location) {
+		
+		return "Transmitting weather data to "+location;
+	}
+}
+
+
+
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.stereotype.Component;
+
+@Component("weatherSatellite")
+public class WeatherSatellite implements ISatellite{
+
+	@Override
+	public String transmitSignal(String location) {
+		
+		return "Transmitting weather data to "+location;
+	}
+}
+
+
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.stereotype.Component;
+
+@Component("communicationSatellite")
+public class CommunicationSatellite implements ISatellite{
+
+	@Override
+	public String transmitSignal(String location) {
+		
+		return "Transmitting communication signals to "+location;
+	}
+
+}
+
+
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.stereotype.Component;
+
+@Component("researchSatellite")
+public class ResearchSatellite implements ISatellite{
+
+	@Override
+	public String transmitSignal(String location) {
+		return "Transmitting space research data to "+location;
+	}
+
+}
+
+
+
+
+
+
+satellite.id=communicationSatellite
+
+
+
+
+<?xml version="1.0" encoding="UTF-8"?>
+    <beans xmlns="http://www.springframework.org/schema/beans"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xmlns:context="http://www.springframework.org/schema/context"
+           xsi:schemaLocation="http://www.springframework.org/schema/beans
+                               http://www.springframework.org/schema/beans/spring-beans.xsd
+                               http://www.springframework.org/schema/context
+                               http://www.springframework.org/schema/context/spring-context.xsd">
+                               
+                               <context:property-placeholder location="com/ravi/commons/satellite.properties"/>
+                               
+                               <alias name="${satellite.id}" alias="selectedSatellite"/>
+    </beans>
+
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Component;
+
+@Component("satelliteControlCenter")
+public class SatelliteControlCenter {
+	
+	@Autowired 
+	@Qualifier("selectedSatellite")
+	ISatellite iSatellite;
+	
+	public void activateSatellite(String location) {
+		String transmitSignal = iSatellite.transmitSignal(location);
+		System.out.println(transmitSignal);
+	}	
+}
+
+
+
+
+
+
+package com.ravi.cnfg;
+
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.ImportResource;
+import org.springframework.stereotype.Component;
+
+@Component
+@ComponentScan(basePackages = {"com.ravi.sbeans","com.ravi.commons"})
+@ImportResource("com/ravi/xml/applicationContext.xml")
+public class AppConfig {
+
+}
+
+
+
+
+
+package com.ravi.main;
+
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+import com.ravi.cnfg.AppConfig;
+import com.ravi.sbeans.SatelliteControlCenter;
+
+public class Main {
+
+	public static void main(String[] args) {
+		try(AnnotationConfigApplicationContext ac=new AnnotationConfigApplicationContext(AppConfig.class);){
+			SatelliteControlCenter satelliteControlCenter = ac.getBean(SatelliteControlCenter.class);
+			satelliteControlCenter.activateSatellite("India Station");
+		}catch (Exception e) {
+			e.printStackTrace();
+		}
+	}
+}
+=========================================

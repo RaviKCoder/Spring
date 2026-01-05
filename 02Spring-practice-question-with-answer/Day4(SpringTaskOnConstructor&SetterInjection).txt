@@ -1,0 +1,184 @@
+Spring Core Cyclic Dependency — Task 1
+=======================================
+🎯 Task Name: Order–Payment Service Example
+
+🧱 Objective:
+Demonstrate how cyclic dependency occurs between two beans (OrderService and PaymentService) when using constructor injection, and how it can be resolved with setter injection using XML configuration.
+
+📘 Classes:
+
+🔹 Class 1 — OrderService
+
+Purpose: Handles customer orders.
+Fields:
+
+orderId (int)
+
+paymentService (PaymentService)
+
+Responsibilities:
+
+Constructor: Injects PaymentService (causes circular reference).
+
+Setter: Used later to resolve dependency.
+
+Method: processOrder() → prints "Order placed successfully" and calls paymentService.processPayment().
+
+🔹 Class 2 — PaymentService
+
+Purpose: Handles payment operations.
+Fields:
+
+paymentId (int)
+
+orderService (OrderService)
+
+Responsibilities:
+
+Constructor: Injects OrderService (creates cycle).
+
+Setter: Alternative to break dependency.
+
+Method: processPayment() → prints "Payment processed successfully".
+
+🔹 Configuration (XML)
+
+File: applicationContext.xml
+Responsibilities:
+
+Define both beans: orderService and paymentService.
+
+First, use <constructor-arg> → results in BeanCurrentlyInCreationException.
+
+Then, switch to <property> (setter injection) → problem resolved.
+
+🔹 Main Class — TestCyclicApp
+
+Responsibilities:
+
+Load Spring container using ClassPathXmlApplicationContext.
+
+Retrieve orderService bean.
+
+Call processOrder().
+
+✅ Expected Output:
+
+Order placed successfully.
+Payment processed successfully.
+==================================================================================
+Spring Core — Cyclic Dependency Task 2
+🎯 Task Name: Teacher–Subject Example (Setter Injection Resolution)
+🧱 Objective:
+
+Show how setter injection can resolve a cyclic dependency between two beans.
+
+📘 Classes:
+🔹 Class 1 — Teacher
+
+Fields: subject (of type Subject)
+
+Setter: setSubject(Subject subject)
+
+Method: showTeacherInfo() → prints “Teacher teaches [subjectName].”
+
+🔹 Class 2 — Subject
+
+Fields: teacher (of type Teacher)
+
+Setter: setTeacher(Teacher teacher)
+
+Method: showSubjectInfo() → prints “Subject is handled by [teacherName].”
+
+⚙️ Configuration (XML)
+
+Define <bean> for Teacher and Subject.
+
+Inject dependencies using <property ref="..."> instead of constructor.
+
+This allows Spring to instantiate beans first and set references later — breaking the cyclic dependency.
+
+🧪 Main Class — TestApp
+
+Load Spring context.
+
+Retrieve Teacher bean.
+
+Call showTeacherInfo() and showSubjectInfo().
+
+✅ Expected Output:
+Teacher teaches Mathematics
+Subject is handled by Mr. Sharma
+
+=====================================================================================================
+Task 3: Customer–Account Example (Using Constructor and Setter Injection)
+🧱 Objective:
+
+Demonstrate how cyclic dependency between two classes (Customer and Account) can be resolved by combining constructor injection on one side and setter injection on the other.
+
+📘 Classes
+🔹 Class 1 — Customer
+
+Purpose: Represents a bank customer who owns an account.
+
+Fields:
+
+customerId → int
+
+customerName → String
+
+account → Account (dependency)
+
+Constructor:
+
+Initializes customerId and customerName via constructor injection.
+
+Setter Method:
+
+setAccount(Account account) → used for setter-based injection.
+
+Method:
+
+displayCustomerInfo() → prints
+"Customer [customerName] owns account [accountNumber]."
+
+🔹 Class 2 — Account
+
+Purpose: Represents a customer’s bank account.
+
+Fields:
+
+accountNumber → String
+
+balance → double
+
+customer → Customer (dependency)
+
+Constructor:
+
+Accepts accountNumber, balance, and Customer as parameters (constructor injection).
+
+Method:
+
+displayAccountInfo() → prints
+"Account [accountNumber] belongs to [customerName]."
+
+⚙️ Configuration (XML)
+
+Use both <constructor-arg> and <property> for injection.
+
+Inject Customer into Account via constructor injection.
+
+Inject Account into Customer via setter injection.
+
+This hybrid approach breaks the circular dependency chain because:
+
+Customer bean is created first (without Account).
+
+Account receives Customer through constructor.
+
+Spring then sets the Account back into Customer via setter.
+
+Expected Output:
+Customer John Doe owns account ACC12345
+Account ACC12345 belongs to John Doe

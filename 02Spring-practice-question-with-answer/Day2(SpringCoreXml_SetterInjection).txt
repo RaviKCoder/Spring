@@ -1,0 +1,435 @@
+
+
+Question 1: Person and Address Injection:
+=========================================
+You are tasked with developing a Spring Core application where a Person object has an Address object injected using setter-based dependency injection.
+
+Requirements:
+--------------
+Address Class:
+--------------
+
+Attributes:
+-----------
+.String city
+.String country
+.Setter methods for both fields.
+
+Person Class:
+--------------
+
+Attributes:
+------------
+.String name
+.Address address
+.Setter methods for both fields.
+.A method displayInfo() that prints the person's name and address (city, country).
+
+Note:
+------
+Use an XML file to:
+-------------------
+
+.Define both Person and Address beans.
+.Inject the Address bean into the Person bean via setter.
+
+Main Class:
+------------
+Load Spring context, get Person bean, call displayInfo().
+
+
+ANS:
+
+package com.example.demo;
+
+public class Address {
+	String city;
+	String country;
+	
+	public void setCity(String city) {
+		this.city = city;
+	}
+	public void setCountry(String country) {
+		this.country = country;
+	}
+}
+
+
+package com.example.demo;
+
+public class Person {
+	String name;
+	Address address;
+	
+	public void setName(String name) {
+		this.name = name;
+	}
+	public void setAddress(Address address) {
+		this.address = address;
+	}
+	
+	public void displayInfo() {
+		System.out.println("Person's name: "+name);
+		System.out.println("Person's city: "+address.city);
+		System.out.println("Person's country: "+address.country);
+	}
+}
+
+
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="
+        http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+    <!-- bean definitions here -->
+    
+    <bean id="add" class="com.example.demo.Address">
+    <property name="city" value="Hazaribagh"/>
+    <property name="country" value="India"/>
+    </bean>
+    
+    <bean id="per" class="com.example.demo.Person">
+    <property name="name" value="Ravi kumar"></property>
+    <property name="address" ref="add"></property>
+    </bean>
+
+</beans>
+
+
+package com.example.demo;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.support.ClassPathXmlApplicationContext;
+
+@SpringBootApplication
+public class PersonAndAddressInjectionUsingSetterInjectionApplication {
+
+	public static void main(String[] args) {
+		ApplicationContext ac=new ClassPathXmlApplicationContext("bean.xml");
+		Person person = ac.getBean(Person.class);
+		person.displayInfo();
+	}
+}
+
+
+
+
+-------------------------------------------------------------
+
+Question 2: Library and Books Injection (No List)
+🎯 Objective:
+Develop a Spring Core application where a Library contains multiple Book objects, injected individually using setter-based dependency injection via XML (without using List or <list>).
+
+🧱 Components to Develop:
+📗 1. Book Class
+Attributes:
+
+String title
+
+String author
+
+Provide:
+
+Setter methods for both fields.
+
+A method to display book information.
+
+📘 2. Library Class
+Attributes:
+
+Three separate Book fields: book1, book2, book3
+
+Provide:
+
+Setter methods for each book.
+
+A displayBooks() method to print details of each book.
+
+🧾 3. Spring XML Configuration
+Define 3 separate Book beans with different data.
+
+Define a Library bean.
+
+Inject the 3 Book beans into the Library using individual <property> tags (not a <list>).
+
+🚀 4. Main Class
+Load the Spring context using the XML file.
+
+Retrieve the Library bean.
+
+Call the displayBooks() method.
+
+✅ Expected Output Example:
+yaml
+Copy
+Edit
+📚 Library contains:
+📖 Title: The Alchemist, Author: Paulo Coelho
+📖 Title: Atomic Habits, Author: James Clear
+📖 Title: Clean Code, Author: Robert C. Martin
+📦 Key Constraints:
+Use setter-based injection
+
+Use XML configuration only
+
+Do not use List<Book> or <list> in Java or XML
+
+Inject each Book separately
+
+
+ANS:
+
+package com.example.demo;
+
+public class Book {
+	String title;
+	String author;
+	
+	public void setTitle(String title) {
+		this.title = title;
+	}
+	public void setAuthor(String author) {
+		this.author = author;
+	}
+	
+	public void displayBookInfo() {
+		System.out.println("Book title: "+title);
+		System.out.println("Book author: "+author);
+	}
+}
+
+
+
+package com.example.demo;
+
+public class Library {
+Book book1;
+Book book2;
+Book book3;
+
+public void setBook1(Book book1) {
+	this.book1 = book1;
+}
+public void setBook2(Book book2) {
+	this.book2 = book2;
+}
+public void setBook3(Book book3) {
+	this.book3 = book3;
+}
+
+public void displayBooks() {
+	System.out.println("Book1 title:"+book1.title+", author: "+book1.author);
+	
+	System.out.println("Book2 title:"+book2.title+", author: "+book2.author);
+	
+	System.out.println("Book3 title:"+book3.title+", author: "+book3.author);
+
+}
+
+}
+
+
+
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="
+        http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+    <!-- bean definitions here -->
+    
+    <bean id="bk1" class="com.example.demo.Book">
+    <property name="title" value="The Alchemist"></property>
+    <property name="author" value="Paulo Coelho"></property>
+    </bean>
+    
+     <bean id="bk2" class="com.example.demo.Book">
+    <property name="title" value="Atomic Habits"></property>
+    <property name="author" value="James Clear"></property>
+    </bean>
+    
+    
+     <bean id="bk3" class="com.example.demo.Book">
+    <property name="title" value="Clean Code"></property>
+    <property name="author" value="Robert C. Martin"></property>
+    </bean>
+    
+    <bean id="lib" class="com.example.demo.Library">
+    <property name="book1" ref="bk1"></property>
+    <property name="book2" ref="bk2"></property>
+    <property name="book3" ref="bk3"></property>
+    </bean>
+
+</beans>
+
+
+
+package com.example.demo;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.support.ClassPathXmlApplicationContext;
+
+@SpringBootApplication
+public class LibraryAndBooksInjectionUsingSetterInjectionApplication {
+
+	public static void main(String[] args) {
+		ApplicationContext ac=new ClassPathXmlApplicationContext("bean.xml");
+		
+		Library library = ac.getBean(Library.class);
+		
+		library.displayBooks();
+	}
+}
+
+---------------------------------------------------------------------
+
+Question 3: Company and Multiple Departments Injection (Without List)
+🎯 Objective:
+Create a Spring Core application where a Company has multiple Department objects injected individually using setter-based dependency injection through an XML configuration (no use of List or <list>).
+
+🧱 Components to Develop:
+🏢 1. Department Class
+Attributes:
+
+String deptName
+
+int deptId
+
+Provide:
+
+Setter methods for both fields
+
+A method to display department info
+
+🏬 2. Company Class
+Attributes:
+
+Separate fields: dept1, dept2, dept3 (all of type Department)
+
+Provide:
+
+Setter methods for each department
+
+Method showDepartments() that prints info of each department
+
+🧾 3. Spring XML Configuration
+Define 3 Department beans with different names and IDs.
+
+Define a Company bean.
+
+Inject the Department beans into the Company using separate <property> tags, each pointing to one Department (no use of <list>).
+
+🚀 4. Main Class
+Load Spring ApplicationContext using XML.
+
+Retrieve the Company bean.
+
+Call the showDepartments() method to display details.
+
+
+ANS:
+
+package com.example.demo;
+
+public class Department {
+	String deptName;
+	int deptId;
+	
+	public void setDeptName(String deptName) {
+		this.deptName = deptName;
+	}
+	public void setDeptId(int deptId) {
+		this.deptId = deptId;
+	}
+	
+	public void deptInfo() {
+		System.out.println("Dept Name: "+deptName);
+		System.out.println("Dept Id: "+deptId);
+	}
+}
+
+
+package com.example.demo;
+
+public class Company {
+Department dept1;
+Department dept2;
+Department dept3;
+
+public void setDept1(Department dept1) {
+	this.dept1 = dept1;
+}
+public void setDept2(Department dept2) {
+	this.dept2 = dept2;
+}
+public void setDept3(Department dept3) {
+	this.dept3 = dept3;
+}
+
+public void showDepartments() {
+	System.out.println("Department1 Name: "+dept1.deptName+", ID: "+dept1.deptId);
+	System.out.println("Department2 Name: "+dept2.deptName+", ID: "+dept2.deptId);
+	System.out.println("Department3 Name: "+dept3.deptName+", ID: "+dept3.deptId);
+}
+
+}
+
+
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="
+        http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+    <!-- bean definitions here -->
+    
+    <bean id="dep1" class="com.example.demo.Department">
+    <property name="deptName" value="developer"></property>
+    <property name="deptId" value="111"></property>
+    </bean>
+
+
+    <bean id="dep2" class="com.example.demo.Department">
+    <property name="deptName" value="tester"></property>
+    <property name="deptId" value="222"></property>
+    </bean>
+    
+     <bean id="dep3" class="com.example.demo.Department">
+    <property name="deptName" value="designer"></property>
+    <property name="deptId" value="333"></property>
+    </bean>
+    
+    
+    <bean id="comp" class="com.example.demo.Company">
+    <property name="dept1" ref="dep1"></property>
+    <property name="dept2" ref="dep2"></property>
+    <property name="dept3" ref="dep3"></property>
+    </bean>
+</beans>
+
+
+package com.example.demo;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.support.ClassPathXmlApplicationContext;
+
+@SpringBootApplication
+public class CompanyAndMultipleDepartmentsInjectionUsingSetterInjectionApplication {
+
+	public static void main(String[] args) {
+		ApplicationContext ac=new ClassPathXmlApplicationContext("bean.xml");
+		Company company = ac.getBean(Company.class);
+		
+		company.showDepartments();
+	}
+}
+
+
+

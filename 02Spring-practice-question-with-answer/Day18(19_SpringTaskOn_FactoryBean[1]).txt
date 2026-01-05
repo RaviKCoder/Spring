@@ -1,0 +1,558 @@
+Que 1 :
+=======
+
+Scenario-Based Spring Task
+🧩 Task Title:
+
+Dynamic Engine Selection System using FactoryBean and Properties
+
+🧱 Requirements
+
+Interface:
+IEngine
+
+Method: String start()
+
+Implementations:
+
+PetrolEngine → returns "Starting Petrol Engine — smooth ignition!"
+
+DieselEngine → returns "Starting Diesel Engine — high torque mode!"
+
+ElectricEngine → returns "Starting Electric Engine — silent power!"
+
+Factory Bean:
+EngineFactoryBean (implements FactoryBean<IEngine>)
+
+Reads the engine type from a .properties file (key = engine.type)
+
+Returns the correct implementation dynamically.
+
+Car class:
+
+Has dependency on IEngine
+
+Uses @Autowired and @Qualifier("mainEngine")
+
+Method: showCarDetails() that displays car name , price , engine info.
+
+Configuration:
+
+Use @Configuration, @ComponentScan, and @PropertySource
+
+No XML allowed
+
+Properties file: engine.properties
+
+engine.type=petrol
+car.name=Ferrari F8
+car.price=35000000
+
+💻 Expected Output Example
+Car Name: Ferrari F8
+Price: ₹35000000
+Starting Petrol Engine — smooth ignition!
+
+
+If the property changes to engine.type=electric,
+
+Car Name: Ferrari F8
+Price: ₹35000000
+Starting Electric Engine — silent power!
+
+ANS:
+
+package com.ravi.sbeans;
+
+public interface IEngine {
+	public String start();
+
+}
+
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.stereotype.Component;
+
+@Component("petrolEngine")
+public class PetrolEngine implements IEngine{
+
+	@Override
+	public String start() {
+		
+		return "Starting Petrol Engine — smooth ignition!";
+	}
+
+}
+
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.stereotype.Component;
+
+@Component("dieselEngine")
+public class DieselEngine implements IEngine{
+
+	@Override
+	public String start() {
+		return "Starting Diesel Engine — high torque mode!";
+	}
+
+}
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.stereotype.Component;
+
+@Component("electricEngine")
+public class ElectricEngine implements IEngine{
+
+	@Override
+	public String start() {
+		return "Starting Electric Engine — silent power!";
+	}
+
+}
+
+
+
+
+
+
+engine.type=petrol
+car.name=Ferrari F8
+car.price=35000000
+
+
+
+
+
+
+package com.ravi.factory;
+
+import org.jspecify.annotations.Nullable;
+import org.springframework.beans.factory.FactoryBean;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+import com.ravi.sbeans.DieselEngine;
+import com.ravi.sbeans.ElectricEngine;
+import com.ravi.sbeans.IEngine;
+import com.ravi.sbeans.PetrolEngine;
+@Component("engineFactoryBean")
+public class EngineFactoryBean implements FactoryBean<IEngine>{
+
+	@Value("${engine.type}")
+	private String type;
+	
+	@Override
+	public IEngine getObject() throws Exception {
+		//System.out.println("EngineFactoryBean.getObject()");
+		switch(type) {
+		case "petrol":
+			return new PetrolEngine();
+			
+		case "diesel":
+			return new DieselEngine();
+			
+		case "electric":
+			return new ElectricEngine();
+			
+		default :
+			throw new IllegalArgumentException("Invalid engine type:");
+		}
+	}
+
+	@Override
+	public @Nullable Class<?> getObjectType() {
+		//System.out.println("EngineFactoryBean.getObjectType()");
+		return IEngine.class;
+		
+	}
+	
+	@Override
+	public boolean isSingleton() {
+		//System.out.println("EngineFactoryBean.isSingleton()");
+		return true;
+	}
+
+}
+
+
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+@Component("car")
+public class Car {
+	
+	@Value("${car.name}")
+	String name;
+	
+	@Value("${car.price}")
+	double price;
+	
+	
+
+	@Autowired
+	@Qualifier("engineFactoryBean")
+	IEngine iEngine;
+	
+	
+	public void showCarDetails() {
+		System.out.println("Car name: "+name);
+		System.out.println("Car price: "+price);
+		String start = iEngine.start();
+		System.out.println(start);
+	}
+}
+
+
+
+
+
+package com.ravi.cnfg;
+
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.PropertySource;
+
+@Configuration
+@ComponentScan(basePackages = {"com.ravi.sbeans","com.ravi.factory"})//@ComponentScan(basePackages = "com.ravi.")
+
+@PropertySource("com/ravi/commons/engine.properties")
+public class AppConfig {
+
+}
+
+
+
+
+
+package com.ravi.main;
+
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+import com.ravi.cnfg.AppConfig;
+import com.ravi.sbeans.Car;
+
+public class Main {
+
+	public static void main(String[] args) {
+		try(AnnotationConfigApplicationContext ac=new AnnotationConfigApplicationContext(AppConfig.class);){
+			Car car = ac.getBean(Car.class);
+			car.showCarDetails();
+		}catch (Exception e) {
+			e.printStackTrace();
+		}
+	}
+
+}
+=========================================================
+
+Que 2 :
+=======
+
+Task Title:
+
+SIM Card Retailer System using FactoryBean and Properties File
+
+🎯 Objective:
+
+You are working for a Mobile SIM Retailer company that sells SIM cards from different network providers — Airtel, Jio, and Vi (Vodafone Idea).
+
+Each SIM card provider offers a different plan and network speed.
+
+Your task is to create a Spring-based system that:
+
+Uses a FactoryBean to dynamically decide which SIMCard implementation to provide,
+
+Reads the provider name from a properties file,
+
+Injects it into a Retailer class,
+
+Displays the selected SIM details.
+
+🧱 Requirements
+
+Interface:
+ISimCard
+
+Method:
+
+String getSimDetails();
+
+
+Implementations:
+
+AirtelSim → returns "Airtel SIM: 5G Network, ₹299/month"
+
+JioSim → returns "Jio SIM: 5G Network + OTT Pack, ₹399/month"
+
+ViSim → returns "Vi SIM: 4G Network, ₹249/month"
+
+Factory Bean:
+SimFactoryBean (implements FactoryBean<ISimCard>)
+
+Reads from retailer.properties → key: sim.type
+
+Returns correct ISimCard implementation dynamically.
+
+Retailer class:
+
+Depends on ISimCard
+
+Uses @Autowired and @Qualifier("mainSim")
+
+Injects retailer name and location from .properties file
+
+Method:
+
+public void showSimInfo()
+
+
+→ prints retailer details + SIM details.
+
+Configuration:
+
+Use @Configuration, @ComponentScan, and @PropertySource
+
+No XML configuration
+
+Property file: retailer.properties
+
+sim.type=jio
+retailer.name=MobileZone Telecom
+retailer.location=Mumbai
+
+💻 Expected Output Examples
+If sim.type=jio
+Retailer: MobileZone Telecom
+Location: Mumbai
+Jio SIM: 5G Network + OTT Pack, ₹399/month
+
+If sim.type=airtel
+Retailer: MobileZone Telecom
+Location: Mumbai
+Airtel SIM: 5G Network, ₹299/month
+
+
+
+ANS:
+
+package com.ravi.sbeans;
+
+public interface ISimCard {
+	public String getSimDetails();
+}
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.stereotype.Component;
+
+@Component("airtelSim")
+public class AirtelSim implements ISimCard{
+
+	@Override
+	public String getSimDetails() {
+		return "Airtel SIM: 5G Network, ₹299/month";
+	}
+
+}
+
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.stereotype.Component;
+
+@Component("jioSim")
+public class JioSim implements ISimCard{
+
+	@Override
+	public String getSimDetails() {
+		
+		return "Jio SIM: 5G Network + OTT Pack, ₹399/month";
+	}
+
+}
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.stereotype.Component;
+
+@Component("viSim")
+public class ViSim implements ISimCard{
+
+	@Override
+	public String getSimDetails() {
+		
+		return "Vi SIM: 4G Network, ₹249/month";
+	}
+
+}
+
+
+
+
+sim.type=jio
+retailer.name=MobileZone Telecom
+retailer.location=Mumbai
+
+
+
+
+package com.ravi.factory;
+
+import org.jspecify.annotations.Nullable;
+import org.springframework.beans.factory.FactoryBean;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+import com.ravi.sbeans.AirtelSim;
+import com.ravi.sbeans.ISimCard;
+import com.ravi.sbeans.JioSim;
+import com.ravi.sbeans.ViSim;
+
+@Component("simFactoryBean")
+public class SimFactoryBean implements FactoryBean<ISimCard>{
+
+	@Value("${sim.type}")
+	private String type;
+	
+	@Override
+	public ISimCard getObject() throws Exception {
+		
+		switch(type) {
+		
+		case "jio":
+			return new JioSim();
+			
+		case "airtel":
+			return new AirtelSim();
+			
+		case "vi":
+			return new ViSim();
+			
+		default:
+			throw new IllegalArgumentException("Invalid sime type");
+					
+		}
+	}
+
+	@Override
+	public @Nullable Class<?> getObjectType() {
+		
+		return ISimCard.class;
+	}
+	
+	@Override
+	public boolean isSingleton() {
+		return true;
+	}
+
+}
+
+
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+@Component("retailer")
+public class Retailer {
+
+ 
+
+	@Value("${retailer.name}")
+	private String name;
+	
+	@Value("${retailer.location}")
+	private String location;
+	
+	@Autowired
+	@Qualifier("simFactoryBean")
+	ISimCard iSimCard;
+
+   
+	public void showSimInfo() {
+		System.out.println("Retailer: "+name);
+		System.out.println("Location: "+location);
+		String simDetails = iSimCard.getSimDetails();
+		System.out.println(simDetails);
+	}
+
+	
+	
+}
+
+
+
+
+
+package com.ravi.cnfg;
+
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.PropertySource;
+
+@Configuration
+@ComponentScan(basePackages = {"com.ravi.sbeans","com.ravi.factory"})
+@PropertySource("com/ravi/commons/retailer.properties")
+public class AppConfig {
+
+}
+
+
+
+
+
+package com.ravi.main;
+
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+import com.ravi.cnfg.AppConfig;
+import com.ravi.sbeans.Retailer;
+
+public class Main {	
+	public static void main(String[] args) {
+		try(AnnotationConfigApplicationContext ac=new AnnotationConfigApplicationContext(AppConfig.class);){
+			Retailer retailer = ac.getBean(Retailer.class);
+			retailer.showSimInfo();
+		}catch(Exception e) {
+			e.printStackTrace();
+		}
+	
+}
+}
+

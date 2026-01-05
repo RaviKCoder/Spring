@@ -1,0 +1,263 @@
+
+Q1)
+
+You are tasked with developing a Core Java application that manages travel bookings using different transportation methods (Bus, Train, and Flight). This should be implemented using the Strategy Design Pattern.
+
+Requirements:
+Transportation Interface:
+
+Methods:
+void bookTrip(String destination, double price): A method to book a trip to the specified destination with the given price.
+Concrete Classes for Transportation Methods:
+
+BusTransportation Class:
+Implements the Transportation interface and prints "Booked a trip to [destination] by Bus for [price]."
+TrainTransportation Class:
+Implements the Transportation interface and prints "Booked a trip to [destination] by Train for [price]."
+FlightTransportation Class:
+Implements the Transportation interface and prints "Booked a trip to [destination] by Flight for [price]."
+
+TravelBooking Class:
+Attributes:
+Transportation transportation: A reference to the selected transportation method.
+Methods:
+void setTransportation(Transportation transportation): A setter method to choose the transportation strategy.
+void executeBooking(String destination, double price): Executes the booking using the selected transportation method.
+
+Main Class:
+Demonstrates the functionality by:
+Booking trips using different transportation methods (Bus, Train, Flight).
+
+
+ANS:
+
+package com.ravi.sbeans;
+
+public interface Transportation {
+	public void bookTrip(String destination, double price);
+}
+
+
+package com.ravi.sbeans;
+
+public class BusTransportation implements Transportation{
+
+	@Override
+	public void bookTrip(String destination, double price) {
+		System.out.println("Booked a trip to ["+destination+"] by Bus for ["+price+"].");
+	}
+}
+
+
+
+package com.ravi.sbeans;
+
+public class TrainTransportation implements Transportation{
+
+	@Override
+	public void bookTrip(String destination, double price) {
+		System.out.println("Booked a trip to ["+destination+"] by Bus for ["+price+"].");
+	}
+}
+
+
+
+package com.ravi.sbeans;
+
+public class FlightTransportation implements Transportation{
+
+	@Override
+	public void bookTrip(String destination, double price) {
+		System.out.println("Booked a trip to ["+destination+"] by Bus for ["+price+"].");	
+	}
+}
+
+
+
+package com.ravi.sbeans;
+
+public class TravelBooking {
+	
+	Transportation transportation;
+	
+	public void setTransportation(Transportation transportation) {
+		this.transportation=transportation;
+	}
+	
+	public void executeBooking(String destination, double price) {
+		transportation.bookTrip(destination, price);
+	}
+}
+
+
+package com.ravi.main;
+
+import java.util.Scanner;
+
+import com.ravi.sbeans.BusTransportation;
+import com.ravi.sbeans.FlightTransportation;
+import com.ravi.sbeans.TrainTransportation;
+import com.ravi.sbeans.TravelBooking;
+
+public class Main {
+	
+	public static void main(String[] args) throws IllegalAccessException {
+		Scanner sc=new Scanner(System.in);
+		TravelBooking travelBooking=new TravelBooking();
+		System.out.print("Enter your transportation method: ");
+		String choice=sc.nextLine();
+		System.out.print("Enter your destination: ");
+		String destination=sc.nextLine();
+		System.out.print("Enter your price: ");
+		double price=sc.nextDouble();
+		if(choice.equalsIgnoreCase("Bus")){
+			travelBooking.setTransportation(new BusTransportation());
+		}
+		else if(choice.equalsIgnoreCase("Train")) {
+			travelBooking.setTransportation(new TrainTransportation());
+		}
+		else if(choice.equalsIgnoreCase("Flight")) {
+			travelBooking.setTransportation(new FlightTransportation());
+		}
+		else {
+			throw new IllegalAccessException("Invalid argument");
+		}
+		
+		travelBooking.executeBooking(destination, price);	
+	}
+}
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+Q2)
+
+You are tasked with developing a Core Java application that manages food delivery using different delivery methods (Dine-In, Takeaway, and Home Delivery). This should be implemented using the Strategy Design Pattern.
+
+Requirements:
+DeliveryMethod Interface:
+Methods:
+void deliverFood(String restaurantName, String dishName): A method to deliver food from the specified restaurant with the given dish name.
+
+DineInDelivery Class:
+Implements the DeliveryMethod interface and prints "Dine-in at [restaurantName]: Enjoying [dishName]."
+TakeawayDelivery Clas
+Implements the DeliveryMethod interface and prints "Takeaway from [restaurantName]: Ready to pick up [dishName]."
+HomeDelivery Class:
+Implements the DeliveryMethod interface and prints "Home delivery from [restaurantName]: [dishName] is on its way!"
+
+FoodDelivery Class:
+Attributes:
+DeliveryMethod deliveryMethod: A reference to the selected delivery method.
+Methods:
+void setDeliveryMethod(DeliveryMethod deliveryMethod): A setter method to choose the delivery strategy.
+void executeDelivery(String restaurantName, String dishName): Executes the food delivery using the selected delivery method.
+
+Main Class:S
+Demonstrates the functionality by:
+Delivering food using different delivery methods (Dine-In, Takeaway, Home Delivery).
+
+
+ANS:
+
+package com.ravi.sbeans;
+
+public interface DeliveryMethod {
+	public void deliverFood(String restaurantName, String dishName);
+}
+
+
+package com.ravi.sbeans;
+
+public class DineInDelivery implements DeliveryMethod{
+
+	@Override
+	public void deliverFood(String restaurantName, String dishName) {
+		System.out.println("Dine-in at ["+restaurantName+"]: Enjoying ["+dishName+"].");	
+	}
+}
+
+
+
+package com.ravi.sbeans;
+
+public class TakeawayDelivery implements DeliveryMethod{
+
+	@Override
+	public void deliverFood(String restaurantName, String dishName) {
+		System.out.println("Takeaway from ["+restaurantName+"]: Enjoying ["+dishName+"].");	
+	}
+}
+
+
+
+package com.ravi.sbeans;
+
+public class HomeDelivery implements DeliveryMethod{
+
+	@Override
+	public void deliverFood(String restaurantName, String dishName) {
+		System.out.println("Home delivery from ["+restaurantName+"]: Enjoying ["+dishName+"].");	
+	}
+}
+
+
+
+
+package com.ravi.sbeans;
+
+public class FoodDelivery {
+
+	DeliveryMethod deliveryMethod;
+	
+	public void setDeliveryMethod(DeliveryMethod deliveryMethod) {
+		this.deliveryMethod=deliveryMethod;
+	}
+	
+	public void executeDelivery(String restaurantName, String dishName) {
+		deliveryMethod.deliverFood(restaurantName, dishName);
+	}
+}
+
+
+
+package com.ravi.main;
+
+import java.util.Scanner;
+
+import com.ravi.sbeans.DineInDelivery;
+import com.ravi.sbeans.FoodDelivery;
+import com.ravi.sbeans.HomeDelivery;
+
+public class Main {
+	public static void main(String[] args) {
+		Scanner sc=new Scanner(System.in);
+		FoodDelivery foodDelivery=new FoodDelivery();
+		
+		System.out.print("Enter the delivery method: ");
+		String deliveryMethod=sc.nextLine();
+		
+		System.out.print("Enter restaurant name: ");
+		String restaurantName=sc.nextLine();
+		
+		System.out.print("Enter dishName: ");
+		String dishName=sc.nextLine();
+		
+		if(deliveryMethod.equalsIgnoreCase("Dine-In")) {
+			foodDelivery.setDeliveryMethod(new DineInDelivery());
+		}
+		else if(deliveryMethod.equalsIgnoreCase("Takeaway")) {
+			foodDelivery.setDeliveryMethod(new HomeDelivery());
+		}
+		else if(deliveryMethod.equalsIgnoreCase("Home Delivery")) {
+			foodDelivery.setDeliveryMethod(new HomeDelivery());
+		}
+		
+		else {
+			throw new IllegalArgumentException("Invalid argument");
+		}
+		
+		foodDelivery.executeDelivery(restaurantName, dishName);	
+	}
+}
+
+
+
+

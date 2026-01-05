@@ -1,0 +1,1048 @@
+Task 1: Student Course Registration System.
+🧠 Objective:
+
+To demonstrate Constructor-based dependency injection with multiple beans and an ArrayList to represent courses.
+
+🏗️ Class Design:
+
+Course.java
+
+Fields: courseId, courseName, duration
+
+Constructor: inject all fields
+
+Method: showCourseInfo()
+
+Student.java
+
+Fields: studentId, studentName, enrolledCourses (List<Course>)
+
+Constructor: inject all fields
+
+Method: showStudentDetails()
+→ prints student info and details of each Course object.
+
+University.java
+
+Fields: universityName, students (List<Student>)
+
+Constructor: inject all fields
+
+Method: displayUniversityData() → prints university name and all students with their enrolled courses.
+
+Using XML Configuration.
+
+Define beans for Course, Student, and University.
+
+Inject lists of courses for each student using List.of() in <list> in XML.
+
+MainApp.java
+
+Load context, get the University bean, and call displayUniversityData().
+
+Flow:
+
+Spring constructs each Course object.
+
+Injects Course list into Student.
+
+Injects Student list into University.
+
+Prints complete structure.
+
+📘 Expected Output:
+--- University: Oxford University ---
+Student ID: 101 | Name: Alice
+Courses Enrolled:
+  - Java Fundamentals (3 Months)
+  - Spring Boot (2 Months)
+
+Student ID: 102 | Name: Bob
+Courses Enrolled:
+  - Python Basics (2 Months)
+  - Data Science (6 Months)
+
+ANS:
+
+package com.example.demo;
+
+public class Course {
+int courseId;
+String courseName;
+String  duration;
+public Course(int courseId, String courseName, String duration) {
+	super();
+	this.courseId = courseId;
+	this.courseName = courseName;
+	this.duration = duration;
+}
+
+public void showCourseInfo() {
+	System.out.println(courseName+"  "+duration);
+}
+}
+
+
+package com.example.demo;
+
+import java.util.List;
+
+public class Student {
+int studentId;
+String studentName;
+List<Course> enrolledCourses;
+
+public Student(int studentId, String studentName, List<Course> enrolledCourses) {
+	super();
+	this.studentId = studentId;
+	this.studentName = studentName;
+	this.enrolledCourses = enrolledCourses;
+}
+
+public void showStudentDetails() {
+	System.out.println("Student ID: "+studentId+" | Name: "+studentName);
+	System.out.println("Courses Enrolled:");
+	for(Course c:enrolledCourses) {
+		c.showCourseInfo();
+	}
+}
+}
+
+
+package com.example.demo;
+
+import java.util.List;
+
+public class University {
+String universityName;
+List<Student> students;
+
+public University(String universityName, List<Student> students) {
+	super();
+	this.universityName = universityName;
+	this.students = students;
+}
+
+	public void displayUniversityData() {
+		System.out.println("--- University: "+universityName+"---");
+		for(Student s:students) {
+			s.showStudentDetails();
+		}
+	}
+
+}
+
+
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="
+        http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+    <!-- bean definitions here -->
+
+
+	<bean id="cour1" class="com.example.demo.Course">
+	<constructor-arg name="courseId" value="111"></constructor-arg>
+	<constructor-arg name="courseName" value="Java Fundamentals"></constructor-arg>
+	<constructor-arg name="duration" value="3 Months"></constructor-arg>
+	</bean>
+	
+	<bean id="cour2" class="com.example.demo.Course">
+	<constructor-arg name="courseId" value="222"></constructor-arg>
+	<constructor-arg name="courseName" value="Spring Boot"></constructor-arg>
+	<constructor-arg name="duration" value="2 Months"></constructor-arg>
+	</bean>
+	
+	<bean id="cour3" class="com.example.demo.Course">
+	<constructor-arg name="courseId" value="333"></constructor-arg>
+	<constructor-arg name="courseName" value="Python Basics"></constructor-arg>
+	<constructor-arg name="duration" value="2 Months"></constructor-arg>
+	</bean>
+	
+	<bean id="cour4" class="com.example.demo.Course">
+	<constructor-arg name="courseId" value="444"></constructor-arg>
+	<constructor-arg name="courseName" value="Data Science"></constructor-arg>
+	<constructor-arg name="duration" value="6 Months"></constructor-arg>
+	</bean>
+	
+	<bean id="stu1" class="com.example.demo.Student">
+	<constructor-arg name="studentId" value="101"></constructor-arg>
+	<constructor-arg name="studentName" value="Ravi kumar"></constructor-arg>
+	<constructor-arg name="enrolledCourses">
+		<list>
+		<ref bean="cour1"/>
+		<ref bean="cour2"/>
+		</list>
+	</constructor-arg>
+	</bean>
+	
+	<bean id="stu2" class="com.example.demo.Student">
+	<constructor-arg name="studentId" value="102"></constructor-arg>
+	<constructor-arg name="studentName" value="Rajesh kumar"></constructor-arg>
+	<constructor-arg name="enrolledCourses">
+		<list>
+		<ref bean="cour3"/>
+		<ref bean="cour4"/>
+		</list>
+	</constructor-arg>
+	</bean>
+	
+	<bean id="univ" class="com.example.demo.University">
+	<constructor-arg name="universityName" value="Oxford University"></constructor-arg>
+	<constructor-arg name="students">
+	<list>
+		<ref bean="stu1"/>
+		<ref bean="stu2"/>
+	</list>
+	</constructor-arg>
+	</bean>
+</beans>
+
+
+
+package com.example.demo;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.support.FileSystemXmlApplicationContext;
+
+@SpringBootApplication
+public class StudentCourseRegistrationSystemApplication {
+
+	public static void main(String[] args) {
+		FileSystemXmlApplicationContext ac=new FileSystemXmlApplicationContext("src\\main\\resources\\applicationContext.xml");
+		University university = ac.getBean(University.class);
+		university.displayUniversityData();
+	}
+
+}
+
+=====================================================================================
+Task 2: Employee Project Tracker.
+🧠 Objective:
+
+Demonstrate constructor injection where a Manager object receives a Map of Employee → Project relationships.
+
+🏗️ Class Design:
+
+Employee.java
+
+Fields: empId, empName, designation
+
+Constructor: inject fields
+
+Method: getEmployeeInfo()
+
+Project.java
+
+Fields: projectId, projectName, duration
+
+Constructor: inject fields
+
+Method: getProjectInfo()
+
+Manager.java
+
+Fields: managerName, assignments (Map<Employee, Project>)
+
+Constructor: inject fields
+
+Method: displayAssignments()
+
+Department.java
+
+Fields: deptName, managers (List<Manager>)
+
+Constructor: inject fields
+
+Method: showDepartmentData() → prints all manager assignments.
+
+MainApp.java 
+Define Employee, Project, Manager, and Department beans.
+
+Inject Map using constructor injection.
+
+⚙️ Flow:
+
+Employee and Project beans created first.
+
+Map<Employee, Project> injected into Manager.
+
+List<Manager> injected into Department.
+
+MainApp prints all relationships.
+
+📘 Expected Output:
+--- Department: IT Department ---
+Manager: David
+Assignments:
+  - Employee [John, Developer] → Project [E-Commerce Portal]
+  - Employee [Sara, Tester] → Project [Banking App]
+
+Manager: Rohit
+Assignments:
+  - Employee [Anjali, Analyst] → Project [Inventory System]
+  - Employee [Rahul, DevOps] → Project [Cloud Deployment]
+
+
+ANS:
+
+package com.example.demo;
+
+public class Employee {
+int empId;
+String empName;
+String designation;
+
+public Employee(int empId, String empName, String designation) {
+	super();
+	this.empId = empId;
+	this.empName = empName;
+	this.designation = designation;
+}
+
+public void getEmployeeInfo() {
+	System.out.print("- Employee ["+empName+", "+designation+"]");
+}
+}
+
+
+
+package com.example.demo;
+
+public class Project {
+int projectId;
+String projectName;
+String duration;
+
+public Project(int projectId, String projectName, String duration) {
+	super();
+	this.projectId = projectId;
+	this.projectName = projectName;
+	this.duration = duration;
+}
+
+public void getProjectInfo() {
+	System.out.println(" -> Project["+projectName+"]");
+}
+}
+
+
+
+
+
+package com.example.demo;
+
+import java.util.Map;
+
+public class Manager {
+String managerName;
+Map<Employee, Project> assignments;
+
+public Manager(String managerName, Map<Employee, Project> assignments) {
+	super();
+	this.managerName = managerName;
+	this.assignments = assignments;
+}
+
+public void displayAssignments() {
+	System.out.println("Manager: "+managerName);
+	System.out.println("Assignments: ");
+	for(Map.Entry<Employee, Project> entry:assignments.entrySet()) {
+		Employee emp=entry.getKey();
+		Project proj=entry.getValue();
+		
+		emp.getEmployeeInfo();
+		proj.getProjectInfo();
+	}
+}
+}
+
+
+
+package com.example.demo;
+
+import java.util.List;
+
+public class Department {
+String deptName;
+List<Manager> managers;
+
+public Department(String deptName, List<Manager> managers) {
+	super();
+	this.deptName = deptName;
+	this.managers = managers;
+}
+public void showDepartmentData() {
+	System.out.println("--- Department: "+deptName);
+	for(Manager m:managers) {
+		m.displayAssignments();
+	}
+}
+}
+
+
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="
+        http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+    <!-- bean definitions here -->
+	<bean id="emp1" class="com.example.demo.Employee">
+	<constructor-arg name="empId" value="111"></constructor-arg>
+	<constructor-arg name="empName" value="John"></constructor-arg>
+	<constructor-arg name="designation" value="developer"></constructor-arg>
+	</bean>
+	
+	<bean id="emp2" class="com.example.demo.Employee">
+	<constructor-arg name="empId" value="222"></constructor-arg>
+	<constructor-arg name="empName" value="Sara"></constructor-arg>
+	<constructor-arg name="designation" value="Tester"></constructor-arg>
+	</bean>
+	
+	<bean id="emp3" class="com.example.demo.Employee">
+	<constructor-arg name="empId" value="333"></constructor-arg>
+	<constructor-arg name="empName" value="Anjali"></constructor-arg>
+	<constructor-arg name="designation" value="Analyst"></constructor-arg>
+	</bean>
+	
+	<bean id="emp4" class="com.example.demo.Employee">
+	<constructor-arg name="empId" value="444"></constructor-arg>
+	<constructor-arg name="empName" value="Rahul"></constructor-arg>
+	<constructor-arg name="designation" value="DevOps"></constructor-arg>
+	</bean>
+	
+	<bean id="proj1" class="com.example.demo.Project">
+	<constructor-arg name="projectId" value="001"></constructor-arg>
+	<constructor-arg name="projectName" value="E-Commerce Portal"></constructor-arg>
+	<constructor-arg name="duration" value="3 months"></constructor-arg>
+	</bean>
+	
+	<bean id="proj2" class="com.example.demo.Project">
+	<constructor-arg name="projectId" value="002"></constructor-arg>
+	<constructor-arg name="projectName" value="Banking App"></constructor-arg>
+	<constructor-arg name="duration" value="4 months"></constructor-arg>
+	</bean>
+	
+	
+	<bean id="proj3" class="com.example.demo.Project">
+	<constructor-arg name="projectId" value="003"></constructor-arg>
+	<constructor-arg name="projectName" value="Inventory System"></constructor-arg>
+	<constructor-arg name="duration" value="5 months"></constructor-arg>
+	</bean>
+	
+	
+	<bean id="proj4" class="com.example.demo.Project">
+	<constructor-arg name="projectId" value="004"></constructor-arg>
+	<constructor-arg name="projectName" value="Cloud Deployment"></constructor-arg>
+	<constructor-arg name="duration" value="6 months"></constructor-arg>
+	</bean>
+	
+	<bean id="manag1" class="com.example.demo.Manager">
+	<constructor-arg name="managerName" value="David"></constructor-arg>
+	<constructor-arg name="assignments">
+	<map>
+	<entry key-ref="emp1" value-ref="proj1"></entry>
+	<entry key-ref="emp2" value-ref="proj2"></entry>
+	</map>
+	</constructor-arg>
+	</bean>
+	
+	<bean id="manag2" class="com.example.demo.Manager">
+	<constructor-arg name="managerName" value="Rohit"></constructor-arg>
+	<constructor-arg name="assignments">
+	<map>
+	<entry key-ref="emp3" value-ref="proj3"></entry>
+	<entry key-ref="emp4" value-ref="proj4"></entry>
+	</map>
+	</constructor-arg>
+	</bean>
+	
+	<bean id="dept" class="com.example.demo.Department">
+	<constructor-arg name="deptName" value="IT Department"></constructor-arg>
+	<constructor-arg name="managers">
+	<list>
+	<ref bean="manag1"/>
+	<ref bean="manag2"/>
+	</list>
+	</constructor-arg>
+	</bean>
+</beans>
+
+
+package com.example.demo;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.support.FileSystemXmlApplicationContext;
+
+@SpringBootApplication
+public class EmployeeProjectTrackerApplication {
+
+	public static void main(String[] args) {
+		FileSystemXmlApplicationContext ac=new FileSystemXmlApplicationContext("src\\main\\resources\\applicationContext.xml");
+		Department department = ac.getBean(Department.class);
+		
+		department.showDepartmentData();
+	}
+}
+
+==================================================================================
+
+🎯 Task 3: Library Management System (Setter Injection + ArrayList)
+🧠 Objective:
+
+Demonstrate setter-based dependency injection using an ArrayList of beans to manage a library’s books and authors.
+
+🏗️ Class Design:
+
+Author.java
+
+Fields: authorId, authorName, country
+
+Setter methods for all
+
+Method: showAuthorInfo()
+
+Book.java
+
+Fields: bookId, bookTitle, author (Author)
+
+Setter methods for all
+
+Method: showBookInfo()
+
+Library.java
+
+Fields: libraryName, books (List<Book>)
+
+Setter methods
+
+Method: displayLibraryInfo() → shows all books with their authors.
+
+City.java
+
+Fields: cityName, libraries (List<Library>)
+
+Setter methods
+
+Method: showCityLibraries()
+
+⚙️ Flow:
+
+Spring creates each Author, Book, and Library bean.
+
+Injects a list of books into each library.
+
+Multiple libraries injected into a city.
+
+The main class retrieves and prints data.
+
+📘 Expected Output:
+--- City: Hyderabad ---
+Library: Central Library
+Books Available:
+  - Book: Java in Action | Author: James Gosling (USA)
+  - Book: Data Structures | Author: Robert Lafore (UK)
+
+Library: National Library
+Books Available:
+  - Book: Spring Boot Mastery | Author: Craig Walls (USA)
+  - Book: Microservices Explained | Author: Sam Newman (UK)
+
+ANS:
+package com.example.demo;
+
+public class Author {
+int authorId;
+String authorName;
+String country;
+
+public void setAuthorId(int authorId) {
+	this.authorId = authorId;
+}
+public void setAuthorName(String authorName) {
+	this.authorName = authorName;
+}
+public void setCountry(String country) {
+	this.country = country;
+}
+
+public void showAuthorInfo() {
+	System.out.print("Author: "+authorName);
+	System.out.println(" ("+country+")");
+}
+}
+
+
+package com.example.demo;
+
+public class Book {
+int bookId;
+String bookTitle;
+Author author;
+
+public void setBookId(int bookId) {
+	this.bookId = bookId;
+}
+public void setBookTitle(String bookTitle) {
+	this.bookTitle = bookTitle;
+}
+public void setAuthor(Author author) {
+	this.author = author;
+}
+
+public void showBookInfo() {
+	System.out.print("-Book: "+bookTitle+" | ");
+	author.showAuthorInfo();
+}
+}
+
+
+
+package com.example.demo;
+
+import java.util.List;
+
+public class Library {
+String libraryName;
+List<Book> books;
+
+public void setLibraryName(String libraryName) {
+	this.libraryName = libraryName;
+}
+public void setBooks(List<Book> books) {
+	this.books = books;
+}
+
+public void displayLibraryInfo() {
+	System.out.println(libraryName);
+	System.out.println("Book Available: ");
+	for(Book b:books) {
+		b.showBookInfo();
+	}
+}
+}
+
+
+
+package com.example.demo;
+
+import java.util.List;
+
+public class City {
+String cityName;
+List<Library> libraries;
+
+public void setCityName(String cityName) {
+	this.cityName = cityName;
+}
+public void setLibraries(List<Library> libraries) {
+	this.libraries = libraries;
+}
+
+public void showCityLibraries() {
+System.out.println("--- City: "+cityName+"---");
+
+for(Library l:libraries) {
+	System.out.println("Library:");
+	l.displayLibraryInfo();
+}
+}
+}
+
+
+
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="
+        http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+    <!-- bean definitions here -->
+	<bean id="aut1" class="com.example.demo.Author">
+	<property name="authorId" value="111"></property>
+	<property name="authorName" value="James Gosling "></property>
+	<property name="country" value="(USA)"></property>
+	</bean>
+	
+	<bean id="aut2" class="com.example.demo.Author">
+	<property name="authorId" value="222"></property>
+	<property name="authorName" value="Robert Lafore"></property>
+	<property name="country" value="(Uk)"></property>
+	</bean>
+	
+	<bean id="aut3" class="com.example.demo.Author">
+	<property name="authorId" value="333"></property>
+	<property name="authorName" value="Craig Walls"></property>
+	<property name="country" value="(Usa)"></property>
+	</bean>
+	
+	<bean id="aut4" class="com.example.demo.Author">
+	<property name="authorId" value="444"></property>
+	<property name="authorName" value="Sam Newman"></property>
+	<property name="country" value="(Uk)"></property>
+	</bean>
+	
+	<bean id="bk1" class="com.example.demo.Book">
+	<property name="bookId" value="100"></property>
+	<property name="bookTitle" value="Java in Action"></property>
+	<property name="author" ref="aut1"></property>
+	</bean>
+	
+	<bean id="bk2" class="com.example.demo.Book">
+	<property name="bookId" value="200"></property>
+	<property name="bookTitle" value="Data Structures"></property>
+	<property name="author" ref="aut2"></property>
+	</bean>
+	
+	
+	<bean id="bk3" class="com.example.demo.Book">
+	<property name="bookId" value="300"></property>
+	<property name="bookTitle" value="Spring Boot Mastery"></property>
+	<property name="author" ref="aut3"></property>
+	</bean>
+	
+	<bean id="bk4" class="com.example.demo.Book">
+	<property name="bookId" value="400"></property>
+	<property name="bookTitle" value="Microservices Explained"></property>
+	<property name="author" ref="aut4"></property>
+	</bean>
+	
+	<bean id="lib1" class="com.example.demo.Library">
+	<property name="libraryName" value="Central Library"></property>
+	<property name="books">
+	<list>
+	<ref bean="bk1"/>
+	<ref bean="bk2"/>
+	</list>
+	</property>
+	</bean>
+	
+	<bean id="lib2" class="com.example.demo.Library">
+	<property name="libraryName" value="National Library"></property>
+	<property name="books">
+	<list>
+	<ref bean="bk3"/>
+	<ref bean="bk4"/>
+	</list>
+	</property>
+	</bean>
+	
+	<bean id="ct" class="com.example.demo.City">
+	<property name="cityName" value="Hyderabad"></property>
+	<property name="libraries">
+	<list>
+	<ref bean="lib1"/>
+	<ref bean="lib2"/>
+	</list>
+	</property>
+	</bean>
+</beans>
+
+
+
+package com.example.demo;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.support.FileSystemXmlApplicationContext;
+
+@SpringBootApplication
+public class LibraryManagementSystemUsingSetterInjectionApplication {
+
+	public static void main(String[] args) {
+		FileSystemXmlApplicationContext ac=new FileSystemXmlApplicationContext("src\\main\\resources\\applicationContext.xml");
+		City city = ac.getBean(City.class);
+		city.showCityLibraries();
+	}
+
+}
+
+
+
+
+
+==================================================================================
+
+🎯 Task 4: Online Shopping Portal (Setter Injection + Map)
+🧠 Objective:
+
+Showcase setter injection using a Map of complex objects (Product → Vendor).
+
+🏗️ Class Design:
+
+Vendor.java
+s
+Fields: vendorId, vendorName, contactNumber
+
+Setter methods
+
+Method: showVendorDetails()
+
+Product.java
+
+Fields: productId, productName, price
+
+Setter methods
+
+Method: showProductDetails()
+
+ShoppingCart.java
+
+Fields: cartOwner, productVendorMap (Map<Product, Vendor>)
+
+Setter methods
+
+Method: showCartDetails() → display each product and its vendor.
+
+ECommercePlatform.java
+
+Fields: platformName, carts (List<ShoppingCart>)
+
+Setter methods
+
+Method: displayPlatformInfo()
+
+⚙️ Flow:
+
+Vendor and Product beans defined first.
+
+ShoppingCart receives Map<Product, Vendor> using setter injection.
+
+ECommercePlatform receives multiple carts (ArrayList).
+
+ApplicationContext loads configuration → displays complete hierarchy.
+
+📘 Expected Output:
+--- Platform: ShopNow ---
+Cart Owner: Meera
+Cart Details:
+  - Product: Laptop (₹55000) | Vendor: Dell India (9876543210)
+  - Product: Headphones (₹2500) | Vendor: JBL (9123456780)
+
+Cart Owner: Arjun
+Cart Details:
+  - Product: Smartwatch (₹8000) | Vendor: Samsung (9990011223)
+  - Product: Power Bank (₹1500) | Vendor: Mi Electronics (9988776655)
+
+
+ANS:
+
+package com.example.demo;
+
+public class Vendor {
+int vendorId;
+String vendorName;
+long contactNumber;
+
+public void setVendorId(int vendorId) {
+	this.vendorId = vendorId;
+}
+public void setVendorName(String vendorName) {
+	this.vendorName = vendorName;
+}
+public void setContactNumber(long contactNumber) {
+	this.contactNumber = contactNumber;
+}
+
+public void showVendorDetails() {
+	System.out.println("Vendor: "+vendorName+"("+contactNumber+")");
+}
+}
+
+
+package com.example.demo;
+
+public class Product {
+	
+int productId;
+String productName;
+int price;
+
+public void setProductId(int productId) {
+	this.productId = productId;
+}
+public void setProductName(String productName) {
+	this.productName = productName;
+}
+public void setPrice(int price) {
+	this.price = price;
+}
+
+public void showProductDetails() {
+	System.out.print("-Product: "+productName+" ("+price+") | ");
+	
+}
+}
+
+
+
+package com.example.demo;
+
+import java.util.Map;
+
+public class ShoppingCart {
+String cartOwner;
+Map<Product, Vendor> productVendorMap;
+
+public void setCartOwner(String cartOwner) {
+	this.cartOwner = cartOwner;
+}
+public void setProductVendorMap(Map<Product, Vendor> productVendorMap) {
+	this.productVendorMap = productVendorMap;
+}
+
+public void showCartDetails() {
+	System.out.println(cartOwner);
+	System.out.println("Cart Details:");
+	for(Map.Entry<Product,Vendor> entry:productVendorMap.entrySet()) {
+		Product product = entry.getKey();
+		Vendor vendor = entry.getValue();
+		
+		product.showProductDetails();
+		vendor.showVendorDetails();
+	}
+}
+}
+
+
+
+package com.example.demo;
+
+import java.util.List;
+
+public class ECommercePlatform {
+String platformName;
+List<ShoppingCart> carts;
+
+public void setPlatformName(String platformName) {
+	this.platformName = platformName;
+}
+public void setCarts(List<ShoppingCart> carts) {
+	this.carts = carts;
+}
+
+public void displayPlatformInfo() {
+	System.out.println("--- Platform: "+platformName+"---");
+	for(ShoppingCart sc:carts) {
+		System.out.print("Cart Owner: ");
+		sc.showCartDetails();
+	}
+}
+}
+
+
+
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="
+        http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+    <!-- bean definitions here -->
+
+	<bean id="ven1" class="com.example.demo.Vendor">
+	<property name="vendorId" value="111"></property>
+	<property name="vendorName" value="Dell India"></property>
+	<property name="contactNumber" value="9876543210"></property>
+	</bean>
+	
+	<bean id="ven2" class="com.example.demo.Vendor">
+	<property name="vendorId" value="222"></property>
+	<property name="vendorName" value="JBL"></property>
+	<property name="contactNumber" value="9123456780"></property>
+	</bean>
+	
+	<bean id="ven3" class="com.example.demo.Vendor">
+	<property name="vendorId" value="333"></property>
+	<property name="vendorName" value="Samsung"></property>
+	<property name="contactNumber" value="9990011223"></property>
+	</bean>
+	
+	<bean id="ven4" class="com.example.demo.Vendor">
+	<property name="vendorId" value="444"></property>
+	<property name="vendorName" value="Mi Electronics"></property>
+	<property name="contactNumber" value="9988776655"></property>
+	</bean>
+	
+	<bean id="prod1" class="com.example.demo.Product">
+	<property name="productId" value="100"></property>
+	<property name="productName" value="Laptop"></property>
+	<property name="price" value="55000"></property>
+	</bean>
+	
+	
+	<bean id="prod2" class="com.example.demo.Product">
+	<property name="productId" value="200"></property>
+	<property name="productName" value="Headphones"></property>
+	<property name="price" value="2500"></property>
+	</bean>
+	
+		<bean id="prod3" class="com.example.demo.Product">
+	<property name="productId" value="300"></property>
+	<property name="productName" value="Smartwatch"></property>
+	<property name="price" value="8000"></property>
+	</bean>
+	
+	
+		<bean id="prod4" class="com.example.demo.Product">
+	<property name="productId" value="400"></property>
+	<property name="productName" value="Power Bank"></property>
+	<property name="price" value="1500"></property>
+	</bean>
+	
+	
+	<bean id="scart1" class="com.example.demo.ShoppingCart">
+	<property name="cartOwner" value="Meera"></property>
+	<property name="productVendorMap">
+	<map>
+	<entry key-ref="prod1" value-ref="ven1"></entry>
+	<entry key-ref="prod2" value-ref="ven2"></entry>
+	</map>
+	</property>
+	</bean>
+	
+	<bean id="scart2" class="com.example.demo.ShoppingCart">
+	<property name="cartOwner" value="Meera"></property>
+	<property name="productVendorMap">
+	<map>
+	<entry key-ref="prod3" value-ref="ven3"></entry>
+	<entry key-ref="prod4" value-ref="ven4"></entry>
+	</map>
+	</property>
+	</bean>
+	
+	<bean id="ecp" class="com.example.demo.ECommercePlatform">
+	<property name="platformName" value="ShopNow"></property>
+	<property name="carts">
+	<list>
+	<ref bean="scart1"/>
+	<ref bean="scart2"/>
+	</list>
+	</property>
+	</bean>
+	
+	
+</beans>
+
+
+
+package com.example.demo;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.support.FileSystemXmlApplicationContext;
+
+@SpringBootApplication
+public class OnlineShoppingPortalApplication {
+
+	public static void main(String[] args) {
+		FileSystemXmlApplicationContext ac=new FileSystemXmlApplicationContext("src\\main\\resources\\applicationContext.xml");
+		ECommercePlatform platform = ac.getBean(ECommercePlatform.class);
+		platform.displayPlatformInfo();
+	}
+}
+

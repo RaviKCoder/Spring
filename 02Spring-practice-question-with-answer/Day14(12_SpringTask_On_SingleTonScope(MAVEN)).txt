@@ -1,0 +1,437 @@
+Task 1: Transport Booking System
+================================
+
+🎯 Objective
+
+Develop a Spring Core Annotation-based application that simulates a transport booking system.
+The system should allow booking of tickets through Bus, Train, or Flight services.
+Demonstrate Dependency Injection, @Qualifier, and Singleton Scope using annotations only (no XML configuration).
+
+⚙️ Requirements
+1️⃣ Create Maven Project
+
+Project Name: TransportBookingApp
+
+Dependencies (pom.xml):
+
+spring-context (for Spring Core features)
+
+2️⃣ Interface: TransportService
+
+Package: com.nit.booking
+
+Method:
+
+void book(String source, String destination);
+
+
+Description:
+This interface defines a generic transport booking service.
+
+3️⃣ Implementation Classes
+
+Each class should implement TransportService and override the book() method.
+
+a. BusTransportService
+
+Annotate with @Component("busService")
+
+Add @Scope("singleton")
+
+Print message:
+"Booking Bus from <source> to <destination>"
+
+b. TrainTransportService
+
+Annotate with @Component("trainService")
+
+Add @Scope("singleton")
+
+Print message:
+"Booking Train from <source> to <destination>"
+
+c. FlightTransportService
+
+Annotate with @Component("flightService")
+
+Add @Scope("singleton")
+
+Print message:
+"Booking Flight from <source> to <destination>"
+
+4️⃣ Class: BookingManager
+
+Attributes:
+
+TransportService transportService;
+
+
+Annotations:
+
+@Component
+
+@Scope("singleton")
+
+Use @Autowired and @Qualifier to inject one of the services (busService, trainService, or flightService)
+
+Method:
+
+public void bookTicket(String src, String dest)
+
+
+Description:
+
+Prints the hashcode of BookingManager
+
+Prints the hashcode of the injected TransportService
+
+Calls transportService.book(src, dest)
+
+5️⃣ Configuration Class: App.java
+
+Annotations:
+
+@Configuration
+
+@ComponentScan("com.nit.booking")
+
+Main Method Tasks:
+
+Create AnnotationConfigApplicationContext
+
+Retrieve two instances of BookingManager bean
+
+Call bookTicket() method for both instances
+
+Print hashcodes of both BookingManager instances to verify Singleton scope
+
+🧪 Expected Output Example
+BookingManager HashCode: 1078694789
+TransportService HashCode: 1461275245
+Booking Flight from Hyderabad to Mumbai
+
+BookingManager HashCode: 1078694789
+TransportService HashCode: 1461275245
+Booking Flight from Delhi to Chennai
+
+manager1 hashcode: 1078694789
+manager2 hashcode: 1078694789
+
+
+ANS:
+
+package com.ravi.service;
+
+public interface TransportService {
+	void book(String source, String destination);
+}
+
+
+
+package com.ravi.service;
+
+import org.springframework.stereotype.Component;
+
+@Component("busService")
+public class BusTransportService implements TransportService{
+
+	@Override
+	public void book(String source, String destination) {
+		
+		System.out.println("Booking Bus from <"+source+"> to <"+destination+">");
+	}
+
+}
+
+
+
+package com.ravi.service;
+
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+
+@Component("trainService")
+@Scope("singleton")
+public class TrainTransportService implements TransportService{
+
+	@Override
+	public void book(String source, String destination) {
+		System.out.println("Booking Train from <"+source+"> to <"+destination+">");
+	}
+}
+
+
+
+
+package com.ravi.service;
+
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+
+@Component("flightService")
+@Scope("singleton")
+public class FlightTransportService implements TransportService{
+
+	@Override
+	public void book(String source, String destination) {
+		System.out.println("Booking Flight from <"+source+"> to <"+destination+">");
+	}
+}
+
+
+
+
+package com.ravi.service;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+
+@Component("bookingManager")
+@Scope("singleton")
+public class BookingManager {
+
+    private final TrainTransportService trainService;
+	
+	@Autowired
+	@Qualifier("flightService")
+	TransportService transportService;
+
+    BookingManager(TrainTransportService trainService) {
+        this.trainService = trainService;
+    }
+
+	public void bookTicket(String src, String dest) {
+		
+		System.out.println("BookingManager HashCode: "+this.hashCode());
+		System.out.println("TransportService HashCode: "+transportService.hashCode());
+		transportService.book(src, dest);
+		System.out.println("-----------------------------------------------------------");
+	}
+
+}
+
+
+
+
+package com.ravi.cnfg;
+
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+@ComponentScan("com.ravi.service")
+
+public class AppConfig {
+
+}
+
+
+
+
+package com.ravi.main;
+
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+import com.ravi.cnfg.AppConfig;
+import com.ravi.service.BookingManager;
+import com.ravi.service.FlightTransportService;
+import com.ravi.service.TransportService;
+
+public class Main {
+	
+
+	public static void main(String[] args) {
+		try(AnnotationConfigApplicationContext ac=new AnnotationConfigApplicationContext(AppConfig.class);){
+			BookingManager manager1 = ac.getBean(BookingManager.class);
+			BookingManager manager2 = ac.getBean(BookingManager.class);
+			
+			manager1.bookTicket("Hyderabad", "Mumbai");
+			manager2.bookTicket("Delhi", "Chennai");
+			
+			System.out.println("manager1 hashcode: "+manager1.hashCode());
+			System.out.println("manager2 hashcode: "+manager2.hashCode());
+		}catch(Exception e) {
+			e.printStackTrace();
+		}
+	}
+}
+
+------------------------------------------------------------------
+
+
+🔹 Task 2: Document Storage System
+==================================
+Problem Statement
+
+You are developing a system that stores documents into Local File System, Cloud Storage, or Database. Use Singleton scope and @Qualifier.
+
+Requirements
+
+StorageService Interface
+
+Method:
+
+void store(String fileName);
+
+
+Implementations
+
+FileSystemStorageService → "Storing <fileName> in Local File System"
+
+CloudStorageService → "Storing <fileName> in Cloud Storage"
+
+DatabaseStorageService → "Storing <fileName> in Database"
+
+StorageManager Class
+
+Attribute: StorageService storageService
+
+Method: save(String file) uses the injected service.
+
+Use @Qualifier to choose storage type.
+
+Singleton Scope Check
+
+Verify by printing bean hashcodes.
+
+ANS:
+
+package com.ravi.sbeans;
+
+public interface StorageService {
+	void store(String fileName);
+}
+
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.stereotype.Component;
+
+@Component("fileSystemStorageService")
+public class FileSystemStorageService implements StorageService{
+
+	@Override
+	public void store(String fileName) {
+		System.out.println("Storing <"+fileName+"> in Local File System");
+	}
+}
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+
+@Component("cloudStorageService")
+@Scope("singleton")
+public class CloudStorageService implements StorageService{
+
+	@Override
+	public void store(String fileName) {
+		System.out.println("Storing <"+fileName+"> in Cloud Storage");	
+	}
+}
+
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+
+@Component("databaseStorageService")
+@Scope("singleton")
+public class DatabaseStorageService implements StorageService{
+
+	@Override
+	public void store(String fileName) {
+		System.out.println("Storing <"+fileName+"> in Database");
+	}
+}
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+
+@Component("storageManager")
+@Scope("singleton")
+public class StorageManager {
+
+    private final DatabaseStorageService databaseStorageService;
+	
+	@Autowired
+	@Qualifier("databaseStorageService")
+	StorageService storageService;
+
+    StorageManager(DatabaseStorageService databaseStorageService) {
+        this.databaseStorageService = databaseStorageService;
+    }
+
+	public void  save(String file) {
+		System.out.println("StorageManager hashCode: "+this.hashCode());
+		System.out.println("DatabaseStorageService hashCode: "+storageService.hashCode());
+		storageService.store(file);
+		
+		System.out.println("----------------------------------------------------------------");
+	}
+}
+
+
+
+
+package com.ravi.cnfg;
+
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+@ComponentScan(basePackages = "com.ravi.sbeans")
+public class AppConfig {
+
+}
+
+
+
+
+
+package com.ravi.main;
+
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+import com.ravi.cnfg.AppConfig;
+import com.ravi.sbeans.StorageManager;
+
+public class Main {
+
+	public static void main(String[] args) {
+		AnnotationConfigApplicationContext ac=new AnnotationConfigApplicationContext(AppConfig.class);
+		StorageManager storageManager1 = ac.getBean(StorageManager.class);
+		StorageManager storageManager2 = ac.getBean(StorageManager.class);
+		
+		storageManager1.save("My Documents");
+		storageManager2.save("All Documents");
+		
+		System.out.println("storageManager1 hashCode: "+storageManager1.hashCode());
+		System.out.println("storageManager2 hashCode: "+storageManager2.hashCode());
+
+	}
+
+}
+
+
+
+

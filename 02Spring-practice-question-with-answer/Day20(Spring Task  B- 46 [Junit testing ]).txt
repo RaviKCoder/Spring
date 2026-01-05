@@ -1,0 +1,422 @@
+PROGRAM 01
+-=-=-=-=-==
+Arithmetic Operation Testing
+Scenario
+
+A software company is developing a utility module for a banking application. The module includes an ArithmeticService class that performs basic calculations needed for financial operations such as EMI calculation, interest calculation, balance updates, etc.
+
+To ensure accuracy and reliability, the company wants you to write JUnit test cases to validate all arithmetic operations.
+
+ Task Requirements
+
+1. Create a Class — ArithmeticService
+
+Methods to implement:
+
+public int add(int a, int b)
+public int subtract(int a, int b)
+public int multiply(int a, int b)
+public double divide(double a, double b)   // handle division by zero
+
+2. Conditions to Implement
+
+add() should return the sum of two numbers
+
+subtract() should return the difference
+
+multiply() should return the product
+
+divide() should:
+
+return the quotient
+
+throw IllegalArgumentException if the denominator is 0
+
+ 3. Write JUnit Test Class — ArithmeticServiceTest
+
+You must write test cases for:
+
+✔ Test add()
+
+positive numbers
+
+negative numbers
+
+mix of positive + negative
+
+adding zero
+
+✔ Test subtract()
+
+positive numbers
+
+negative numbers
+
+subtracting zero
+
+✔ Test multiply()
+
+multiplication with zero
+
+positive × positive
+
+positive × negative
+
+✔ Test divide()
+
+valid division
+
+division that results in decimal
+
+division by zero → must check exception rule
+
+ 4. Sample Expected Test Results
+
+add(10, 5) → 15
+subtract(10, 3) → 7
+multiply(4, 6) → 24
+divide(20, 4) → 5.0
+divide(10, 0) → throws IllegalArgumentException
+5. Sample Output During Test Execution
+
+All ArithmeticService JUnit tests passed successfully.
+
+Test: add() - PASSED
+Test: subtract() - PASSED
+Test: multiply() - PASSED
+Test: divide() valid - PASSED
+Test: divide() by zero - PASSED (exception thrown)
+
+
+ANS:
+
+package com.ravi.service;
+
+public class ArithmeticService {
+
+	public int add(int a, int b) {
+		return a+b;	
+	}
+	
+	public int subtract(int a, int b) {
+		return a-b;
+	}
+	
+	public int multiply(int a, int b) {
+		return a*b;
+	}
+	
+	public double divide(double a, double b) {
+		if(b==0) {
+			throw new IllegalArgumentException("Divisor can't be zero");
+		}
+		return a/b;
+	}
+}
+
+
+
+
+package com.ravi.test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import com.ravi.service.ArithmeticService;
+
+public class ArithmeticServiceTest {
+	
+	public static ArithmeticService as;
+	
+	@BeforeAll
+	public static void setUpOnce() {
+		 as=new ArithmeticService();
+	}
+	
+	@BeforeEach
+	public void beforeTest() {
+		System.out.println("ArithmeticServiceTest.setUp()");
+	}
+	
+	@Test
+	public void testAddWithPositiveNumber() {
+		int a=10;
+		int b=5;
+		int expected=15;
+		int actual = as.add(a, b);
+		assertEquals(expected, actual);
+		
+	}
+	
+	
+	@Test
+	public void testAddWithNegativeNumber() {
+		int a=-10;
+		int b=-20;
+		int expected=-30;
+		int actual = as.add(a, b);
+		assertEquals(expected, actual);
+		
+	}
+	
+	
+	@Test
+	public void testAddWithPositiveAndNegativeNumber() {
+		int a=10;
+		int b=-20;
+		int expected=-10;
+		int actual = as.add(a, b);
+		assertEquals(expected, actual);
+		
+	}
+	
+	@Test
+	public void testAddWithZero() {
+		int a=0;
+		int b=0;
+		int expected=0;
+		int actual = as.add(a, b);
+		assertEquals(expected, actual);
+		
+	}
+	
+	
+	
+	@Test
+	public void testSubtractWithPositiveNumber() {
+		int a=10;
+		int b=3;
+		int expected=7;
+		int actual = as.subtract(a, b);
+		assertEquals(expected, actual);
+		
+	}
+	
+	
+	@Test
+	public void testSubtractWithNegativeNumber() {
+		int a=-10;
+		int b=-20;
+		int expected=10;
+		int actual = as.subtract(a, b);
+		assertEquals(expected, actual);
+		
+	}
+	
+	@Test
+	public void testSubtractWithZero() {
+		int a=0;
+		int b=0;
+		int expected=0;
+		int actual = as.subtract(a, b);
+		assertEquals(expected, actual);
+		
+	}
+	
+	
+	@Test
+	public void testMultiplyWithPositive() {
+		int a=4;
+		int b=6;
+		int expected=24;
+		int actual = as.multiply(a, b);
+		assertEquals(expected, actual);
+		
+	}
+	
+	
+	
+	@Test
+	public void testMultiplyWithZero() {
+		int a=0;
+		int b=0;
+		int expected=0;
+		int actual = as.multiply(a, b);
+		assertEquals(expected, actual);
+		
+	}
+	
+	
+
+	@Test
+	public void testMultiplyWithPositiveAndNegative() {
+		int a=10;
+		int b=-5;
+		int expected=-50;
+		int actual = as.multiply(a, b);
+		assertEquals(expected, actual);
+		
+	}
+	
+	
+	@Test
+	public void testDivideWithValid() {
+		double a=20;
+		double b=4;
+		double expected=5;
+		double actual = as.divide(a, b);
+		assertEquals(expected, actual);
+		
+	}
+	
+	@Test
+	public void testDivideWithInvalid() {
+		assertThrows(IllegalArgumentException.class, ()->{
+			as.divide(10, 0);
+		});
+	}
+	
+
+	@AfterEach
+	public void afterTest() {
+		System.out.println("ArithmeticServiceTest.tearDown()");
+	}
+	
+	@AfterAll
+	public static void tearDownOnce() {
+		as=null;
+	}
+}
+
+====================================================================================
+
+PROGRAM 02
+-=-=-=-=-==
+
+Login Verification Testing
+--------------------------------
+ Scenario
+
+A company is building a User Authentication Module for its internal employee portal.
+The LoginService must validate a username and password before allowing access.
+
+You are required to write JUnit test cases to verify the login logic and ensure the system behaves correctly for valid and invalid inputs.
+
+Task Requirements
+
+1. Create a Class — LoginService
+
+Methods to implement:
+
+public boolean authenticate(String username, String password)
+
+2. Conditions to Implement
+
+The login should be successful only if:
+
+username = "admin"
+
+password = "password123"
+
+Other conditions:
+
+If username or password is null, return false
+
+If username or password is empty (""), return false
+
+If password length is less than 6 characters, return false
+
+3. Write JUnit Test Class — LoginServiceTest
+
+Write test cases for:
+
+✔ Valid Login
+
+correct username + correct password
+
+✔ Invalid Login
+
+incorrect username
+
+incorrect password
+
+
+✔ Password Policy
+
+password length < 6 → must return false
+
+4. Sample Expected Test Results
+
+Test Case	Input	Expected Output
+Valid login	("admin", "password123")	true
+Wrong username	("user", "password123")	false
+
+
+ANS:
+
+package com.ravi.service;
+
+public class LoginService {
+	public boolean authenticate(String username, String password) {
+		if(username.equals("admin") && password.equals("password123")) {
+			return true;
+		}else {
+			return false;
+		}
+	}
+}
+
+
+
+
+
+package com.ravi.test;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import com.ravi.service.LoginService;
+
+public class LoginServiceTest {
+	
+	public static LoginService ls;
+	
+	@BeforeAll
+	public static void setUpOnce() {
+		System.out.println("LoginServiceTest.setUpOnce()");
+		ls=new LoginService();
+	}
+	
+	@BeforeEach
+	public void setUp() {
+		System.out.println("LoginServiceTest.setUp()");
+	}
+	
+	@Test
+	public void testWithValidLogin() {
+		System.out.println("LoginServiceTest.testWithValidLogin()");
+		String username="admin";
+		String password="password123";
+		assertTrue(ls.authenticate(username, password));
+	}
+	
+	@Test
+	public void testWithInvalidLogin() {
+		System.out.println("LoginServiceTest.testWithInvalidLogin()");
+		String username="user";
+		String password="admin123";
+		assertFalse(ls.authenticate(username, password));
+	}
+	
+	
+	@AfterEach
+	public void tearDown() {
+		System.out.println("LoginServiceTest.tearDown()");
+	}
+	
+	@AfterAll
+	public static void tearDownOnce() {
+		System.out.println("LoginServiceTest.tearDownOnce()");
+		ls=null;
+	}
+}

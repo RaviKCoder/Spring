@@ -1,0 +1,645 @@
+Spring Core Task — Factory Design Pattern
+🎯 Task Name:
+Appliance Manufacturing System
+
+🎯 Objective:
+
+Implement the Factory Design Pattern using Spring Core, where Spring manages object creation and dependency injection, 
+eliminating the need for manual new operations.
+
+🧱 Class-wise Design
+🔹 Appliance (Interface)
+
+Acts as the Product interface in the Factory Pattern.
+
+Defines a single method:
+
+void manufacture();
+
+🔹 WashingMachine (Implementation Class)
+
+Implements the Appliance interface.
+
+Provides its own manufacturing logic.
+
+Displays:
+
+Manufacturing Washing Machine with smart sensors.
+
+🔹 Refrigerator (Implementation Class)
+
+Implements the Appliance interface.
+
+Provides its own manufacturing logic.
+
+Displays:
+
+Manufacturing Refrigerator with inverter technology.
+
+🔹 ApplianceFactory (Factory Class)
+
+Responsible for returning the correct Appliance object.
+
+Contains a factory method:
+
+getAppliance(String type)
+
+
+Instead of if-else or manual creation, uses Spring’s @Autowired Map-based injection to dynamically resolve the appropriate bean.
+
+🔹 AppConfig (Configuration Class)
+
+Annotated with @Configuration and @ComponentScan.
+
+Manages all component scanning and bean registration through annotations, avoiding XML configuration.
+
+🔹 Client (Main Class)
+
+Uses AnnotationConfigApplicationContext to load the Spring container.
+
+Reads user input (for example: washingMachine or refrigerator).
+
+Requests the ApplianceFactory bean to fetch the correct Appliance implementation.
+
+Invokes the manufacture() method to execute the selected appliance’s production logic.
+
+⚙️ Workflow Overview
+
+The user inputs the appliance name.
+
+The factory class fetches the corresponding Spring bean.
+
+The manufacture() method executes, displaying the product creation message.
+
+ANS:
+
+package com.example.demo;
+
+public interface Appliance {
+	void manufacture();
+}
+
+
+
+package com.example.demo;
+
+import org.springframework.stereotype.Component;
+
+@Component("washingMachine")
+public class WashingMachine implements Appliance{
+
+	@Override
+	public void manufacture() {
+		
+		System.out.println("Manufacturing Washing Machine with smart sensors.");
+	}
+}
+
+
+
+package com.example.demo;
+
+import org.springframework.stereotype.Component;
+
+@Component("refrigerator")
+public class Refrigerator implements Appliance{
+
+	@Override
+	public void manufacture() {
+		System.out.println("Manufacturing Refrigerator with inverter technology.");
+		
+	}
+}
+
+
+
+package com.example.demo;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
+@Component("applianceFactory")
+public class ApplianceFactory {
+
+@Autowired	
+Map<String,Appliance> map;
+
+	
+public Appliance getAppliance(String type) {
+	
+	Appliance appliance = map.get(type);
+	return appliance;
+}
+
+}
+
+
+
+
+
+package com.example.demo;
+
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+@ComponentScan(basePackages = "com.example.demo")
+public class AppConfig {
+
+}
+
+
+
+
+
+package com.example.demo;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+@SpringBootApplication
+public class ApplianceManufacturingSystemApplication {
+
+	public static void main(String[] args) {
+		try(AnnotationConfigApplicationContext ac=new AnnotationConfigApplicationContext(AppConfig.class);){
+			ApplianceFactory applianceFactory = ac.getBean(ApplianceFactory.class);
+			Appliance appliance = applianceFactory.getAppliance("refrigerator");
+			appliance.manufacture();
+		}catch(Exception e) {
+			e.printStackTrace();
+		}
+	}
+}
+
+==================================================================================================
+Task 2 — Vehicle Manufacturing System
+🎯 Objective:
+
+Demonstrate the Factory Design Pattern where Spring Core decides which type of vehicle to create (Car, Truck, or Bike) based on user input.
+
+🧱 Class-wise Design
+🔹 Vehicle (Interface)
+
+Acts as the product interface.
+
+void assemble();
+
+🔹 Car (Implementation Class)
+
+Implements Vehicle and prints:
+
+Assembling a Car with automatic transmission.
+
+🔹 Truck (Implementation Class)
+
+Implements Vehicle and prints:
+
+Assembling a Truck with heavy-duty engine.
+
+🔹 Bike (Implementation Class)
+
+Implements Vehicle and prints:
+
+Assembling a Bike with lightweight alloy frame.
+
+🔹 VehicleFactory (Factory Class)
+
+Contains method getVehicle(String type) that returns the correct Vehicle bean using Spring’s Map-based autowiring.
+
+🔹 AppConfig (Configuration Class)
+
+Uses @Configuration and @ComponentScan.
+
+🔹 Client (Main Class)
+
+Reads input (e.g., car, truck, bike), retrieves the appropriate vehicle from the factory, and calls assemble().
+
+ANS:
+
+package com.ravi.sbeans;
+
+public interface Vehicle {
+	void assemble();
+}
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.stereotype.Component;
+
+@Component("car")
+public class Car implements Vehicle{
+
+	@Override
+	public void assemble() {
+		System.out.println("Assembling a Car with automatic transmission.");
+	}
+}
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.stereotype.Component;
+
+@Component("truck")
+public class Truck implements Vehicle{
+
+	@Override
+	public void assemble() {
+		System.out.println("Assembling a Truck with heavy-duty engine.");	
+	}
+}
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.stereotype.Component;
+
+@Component("bike")
+public class Bike implements Vehicle{
+
+	@Override
+	public void assemble() {
+		System.out.println("Assembling a Bike with lightweight alloy frame.");	
+	}
+}
+
+
+
+package com.ravi.sbeans;
+
+import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
+@Component("vehicleFactory")
+public class VehicleFactory {
+	
+	
+	@Autowired
+	Map<String, Vehicle> map;
+	
+	
+	public Vehicle getVehicle(String type) {
+		Vehicle vehicle = map.get(type);
+		return vehicle;
+	}
+}
+
+
+
+package com.ravi.cnfg;
+
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+@ComponentScan(basePackages  = "com.ravi.sbeans")
+public class AppConfig {
+
+}
+
+
+package com.ravi.main;
+
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+import com.ravi.cnfg.AppConfig;
+import com.ravi.sbeans.Vehicle;
+import com.ravi.sbeans.VehicleFactory;
+
+public class Client {
+	public static void main(String[] args) {
+		try(AnnotationConfigApplicationContext ac=new AnnotationConfigApplicationContext(AppConfig.class);){
+		VehicleFactory vehicleFactory = ac.getBean(VehicleFactory.class);
+			Vehicle vehicle = vehicleFactory.getVehicle("car");
+			vehicle.assemble();
+		}catch(Exception e) {
+			e.printStackTrace();
+		}
+	}
+}
+
+
+=================================================================================================================
+🧩 Task 3 — Payment Gateway System
+🎯 Objective:
+
+Use Factory Design Pattern to dynamically select a payment processor (Credit Card, PayPal, or UPI) in a Spring Core environment.
+
+🧱 Class-wise Design
+🔹 PaymentProcessor (Interface)
+
+Defines:
+
+void processPayment(double amount);
+
+🔹 CreditCardProcessor (Implementation)
+
+Prints:
+
+Processing payment via Credit Card. Amount: ₹5000
+
+🔹 PayPalProcessor (Implementation)
+
+Prints:
+
+Processing payment via PayPal. Amount: ₹5000
+
+🔹 UpiProcessor (Implementation)
+
+Prints:
+
+Processing payment via UPI. Amount: ₹5000
+
+🔹 PaymentFactory (Factory Class)
+
+Uses getPaymentProcessor(String method) to return the correct payment processor bean.
+
+🔹 AppConfig (Configuration Class)
+
+Annotated with @Configuration and @ComponentScan.
+
+🔹 Client (Main Class)
+
+Accepts user input like creditCard, paypal, or upi, and executes the corresponding payment logic through the factory.
+
+ANS:
+
+package com.ravi.sbeans;
+
+public interface PaymentProcessor {
+	void processPayment(double amount);
+}
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.stereotype.Component;
+
+@Component("creditCardProcessor")
+public class CreditCardProcessor implements PaymentProcessor{
+
+	@Override
+	public void processPayment(double amount) {
+		System.out.println("Processing payment via Credit Card. Amount: "+amount);	
+	}
+}
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.stereotype.Component;
+
+@Component("payPalProcessor")
+public class PayPalProcessor implements PaymentProcessor{
+
+	@Override
+	public void processPayment(double amount) {
+		System.out.println("Processing payment via PayPal. Amount: "+amount);	
+	}
+}
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.stereotype.Component;
+
+@Component("upiProcessor")
+public class UpiProcessor implements PaymentProcessor{
+
+	@Override
+	public void processPayment(double amount) {
+		System.out.println("Processing payment via UPI. Amount: "+amount);	
+	}
+}
+
+
+
+package com.ravi.sbeans;
+
+import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
+@Component("paymentFactory")
+public class PaymentFactory {
+
+	@Autowired
+	Map<String, PaymentProcessor> map;
+	public PaymentProcessor getPaymentProcessor(String method) {
+		PaymentProcessor paymentProcessor = map.get(method);
+		return paymentProcessor;
+	}
+}
+
+
+
+package com.ravi.confg;
+
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration 
+@ComponentScan(basePackages = "com.ravi.sbeans")
+public class AppConfig {
+
+}
+
+
+
+package com.ravi.main;
+
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+import com.ravi.confg.AppConfig;
+import com.ravi.sbeans.PaymentFactory;
+import com.ravi.sbeans.PaymentProcessor;
+
+public class Client {
+
+	public static void main(String[] args) {
+		try(AnnotationConfigApplicationContext ac=new AnnotationConfigApplicationContext(AppConfig.class);){
+			PaymentFactory paymentFactory = ac.getBean(PaymentFactory.class);
+			PaymentProcessor paymentProcessor = paymentFactory.getPaymentProcessor("creditCardProcessor");
+			paymentProcessor.processPayment(5000.0);
+		}catch(Exception e) {
+			e.printStackTrace();
+		}
+	}
+
+}
+
+
+======================================================================================================================
+🧩 Task 4 — Notification Service System
+🎯 Objective:
+
+Illustrate the Factory Design Pattern in Spring Core by dynamically selecting a notification channel (Email, SMS, or Push Notification).
+
+🧱 Class-wise Design
+🔹 Notifier (Interface)
+
+Defines:
+
+void sendNotification(String message);
+
+🔹 EmailNotifier (Implementation)
+
+Prints:
+
+Sending Email Notification: Your order has been shipped!
+
+🔹 SmsNotifier (Implementation)
+
+Prints:
+
+Sending SMS Notification: Your OTP is 4321.
+
+🔹 PushNotifier (Implementation)
+
+Prints:
+
+Sending Push Notification: New offer available in your app!
+
+🔹 NotificationFactory (Factory Class)
+
+Contains getNotifier(String type) and uses Spring’s Map injection to get the right notifier bean.
+
+🔹 AppConfig (Configuration Class)
+
+Uses annotation-based configuration and component scanning.
+
+🔹 Client (Main Class)
+
+Takes input (email/sms/push), retrieves the appropriate notifier from the factory, and calls sendNotification().
+
+
+ANS:
+
+package com.ravi.sbeans;
+
+public interface Notifier {
+	void sendNotification(String message);
+}
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.stereotype.Component;
+
+@Component("emailNotifier")
+public class EmailNotifier implements Notifier{
+
+	@Override
+	public void sendNotification(String message) {
+		System.out.println(message);	
+	}
+}
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.stereotype.Component;
+
+@Component("smsNotifier")
+public class SmsNotifier implements Notifier{
+
+	@Override
+	public void sendNotification(String message) {
+		System.out.println(message);	
+	}
+}
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.stereotype.Component;
+
+@Component("pushNotifier")
+public class PushNotifier implements Notifier{
+
+	@Override
+	public void sendNotification(String message) {
+		System.out.println(message);	
+	}
+}
+
+
+
+
+package com.ravi.sbeans;
+
+import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
+@Component("notificationFactory")
+public class NotificationFactory {
+
+	@Autowired
+	Map<String, Notifier> map;
+	
+	public Notifier getNotifier(String type) {
+		Notifier notifier = map.get(type);
+		return notifier;
+	}
+}
+
+
+
+
+package com.ravi.cnfg;
+
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.stereotype.Component;
+
+@Configuration
+@ComponentScan(basePackages = "com.ravi.sbeans")
+public class AppConfig {
+
+}
+
+
+
+package com.ravi.main;
+
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+import com.ravi.cnfg.AppConfig;
+import com.ravi.sbeans.NotificationFactory;
+import com.ravi.sbeans.Notifier;
+
+public class Client {
+
+	public static void main(String[] args) {
+		try(AnnotationConfigApplicationContext ac=new AnnotationConfigApplicationContext(AppConfig.class);){
+			NotificationFactory notificationFactory = ac.getBean(NotificationFactory.class);
+			Notifier notifier = notificationFactory.getNotifier("emailNotifier");
+			notifier.sendNotification("Sending Email Notification: Your order has been shipped!");
+		}catch(Exception e) {
+			e.printStackTrace();
+		}
+	}
+
+}
+

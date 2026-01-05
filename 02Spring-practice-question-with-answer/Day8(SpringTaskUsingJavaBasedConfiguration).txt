@@ -1,0 +1,559 @@
+Task 1 — Hospital with Doctor and Equipment Injection
+
+🎯 Objective:
+Demonstrate constructor-based dependency injection using AppConfig where a Hospital depends on both a Doctor and an Equipment object.
+
+🧱 Class-wise Design
+
+1️.Doctor Class
+Attributes:
+
+String name
+
+String specialization
+
+Constructor:
+
+Initialize both fields
+
+Method:
+
+showDoctor() → prints doctor details
+
+2️.Equipment Class
+Attributes:
+
+String equipmentName
+
+double cost
+
+Constructor:
+
+Initialize both fields
+
+Method:
+
+showEquipment() → prints equipment info
+
+3️.Hospital Class
+Attributes:
+
+String hospitalName
+
+Doctor doctor
+
+Equipment equipment
+
+Constructor:
+
+Inject all three via constructor
+
+Method:
+
+showDetails() → display full hospital info
+
+4️.AppConfig Class
+Responsibilities:
+
+Annotated with @Configuration
+
+Define beans for Doctor, Equipment, and Hospital
+
+Inject supporting beans into Hospital constructor
+
+5️. MainApp Class
+Responsibilities:
+
+Load AnnotationConfigApplicationContext
+
+Retrieve Hospital bean
+
+Call showDetails()
+
+📘 Expected Output:
+
+Hospital: City Care Hospital
+Doctor: Dr. Meena Gupta (Cardiologist)
+Equipment: ECG Machine (Cost: ₹2,50,000)
+
+ANS:
+
+package com.example.demo;
+
+public class Doctor {
+	String name;
+	String specialization;
+	
+	public Doctor(String name, String specialization) {
+		super();
+		this.name = name;
+		this.specialization = specialization;
+	}
+	
+	public void showDoctor() {
+		System.out.println("Doctor: "+name+"("+specialization+")");
+	}
+}
+
+
+
+package com.example.demo;
+
+public class Equipment {
+	String equipmentName;
+	double cost;
+	
+	public Equipment(String equipmentName, double cost) {
+		super();
+		this.equipmentName = equipmentName;
+		this.cost = cost;
+	}
+	
+	public void showEquipment() {
+		System.out.println("Equipment: "+equipmentName+"("+cost+")");
+	}
+}
+
+
+
+
+package com.example.demo;
+
+public class Hospital {
+	String hospitalName;
+	Doctor doctor;
+	Equipment equipment;
+	
+	public Hospital(String hospitalName, Doctor doctor, Equipment equipment) {
+		super();
+		this.hospitalName = hospitalName;
+		this.doctor = doctor;
+		this.equipment = equipment;
+	}
+	
+	public void showDetails() {
+		System.out.println("Hospital: "+hospitalName);
+		doctor.showDoctor();
+		equipment.showEquipment();
+	}
+}
+
+
+
+
+package com.example.demo;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+@ComponentScan(basePackages = "com.example.demo")
+public class AppConfig {
+
+@Bean
+Doctor doctor() {
+	Doctor doctor=new Doctor("Dr. Meena Gupta", "Cardiologist");
+	return doctor;
+}
+
+@Bean
+Equipment equipment() {
+	Equipment equipment=new Equipment("ECG Machine", 250000);
+	return equipment;
+}
+
+@Bean
+Hospital hospital() {
+	Hospital hospital=new Hospital("City Care Hospital", doctor(), equipment());
+	return hospital;
+}	
+}
+
+
+
+
+
+package com.example.demo;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+@SpringBootApplication
+public class HospitalWithDoctorAndEquipmentInjectionApplication {
+
+	public static void main(String[] args) {
+		AnnotationConfigApplicationContext ac=new AnnotationConfigApplicationContext(AppConfig.class);
+		Hospital hospital = ac.getBean("hospital",Hospital.class);
+		hospital.showDetails();
+	}
+}
+
+
+=======================================================================================================
+🧩 Task 2 — University with Professor and Course Injection
+
+🎯 Objective:
+Show constructor-based injection in a university system where a University has a Professor and a Course.
+
+🧱 Class-wise Design
+
+1️.Professor Class
+Attributes:
+
+String name
+
+int yearsOfExperience
+
+Constructor:
+
+Initialize both fields
+
+Method:
+
+showProfessor() → prints professor details
+
+2️.Course Class
+Attributes:
+
+String courseName
+
+int duration (in months)
+
+Constructor:
+
+Initialize both fields
+
+Method:
+
+showCourse() → prints course details
+
+3️.University Class
+Attributes:
+
+String universityName
+
+Professor professor
+
+Course course
+
+Constructor:
+
+Inject all three via constructor
+
+Method:
+
+showDetails() → print complete info
+
+4️.AppConfig Class
+
+@Configuration + @Bean methods for all three
+
+Inject Professor and Course into University constructor
+
+5️.MainApp Class
+
+Load AnnotationConfigApplicationContext
+
+Get University bean
+
+Call showDetails()
+
+📘 Expected Output:
+
+University: National Institute of Technology
+Professor: Dr. Suresh Iyer (15 years experience)
+Course: Data Science (Duration: 6 months)
+
+ANS:
+
+package com.example.demo;
+
+public class Professor {
+	String name;
+	int yearsOfExperience;
+	
+	public Professor(String name, int yearsOfExperience) {
+		super();
+		this.name = name;
+		this.yearsOfExperience = yearsOfExperience;
+	}
+	
+	public void showProfessor() {
+		System.out.println("Professor: "+name+" ("+yearsOfExperience+" years of experience)");
+	}
+
+}
+
+
+
+package com.example.demo;
+
+public class Course {
+	String courseName;
+	int duration;
+	
+	public Course(String courseName, int duration) {
+		super();
+		this.courseName = courseName;
+		this.duration = duration;
+	}
+	
+	public void showCourse() {
+		System.out.println("Course: "+courseName+" ( Duration: "+duration+" months)");
+	}
+}
+
+
+
+
+package com.example.demo;
+
+public class University {
+	String universityName;
+	Professor professor;
+	Course course;
+	
+	public University(String universityName, Professor professor, Course course) {
+		super();
+		this.universityName = universityName;
+		this.professor = professor;
+		this.course = course;
+	}
+	
+	public void showDetails() {
+		System.out.println("University: "+universityName);
+		professor.showProfessor();
+		course.showCourse();
+	}
+}
+
+
+
+
+package com.example.demo;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+@ComponentScan(basePackages = "com.example.demo")
+public class AppConfig {
+
+	@Bean
+	Professor professor() {
+		Professor professor=new Professor("Dr. Suresh Iyer", 15);
+		return professor;
+	}
+	
+	
+	@Bean
+	Course course() {
+		Course course=new Course("Data Science", 6);
+		return course;
+	}
+	
+	
+	@Bean
+	University university() {
+		University university=new University("National Institute of Technology", professor(), course());
+		return university;
+	}
+}
+
+
+
+
+
+package com.example.demo;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+@SpringBootApplication
+public class UniversityWithProfessorAndCourseInjectionApplication {
+
+	public static void main(String[] args) {
+		AnnotationConfigApplicationContext ac=new AnnotationConfigApplicationContext(AppConfig.class);
+		University university = ac.getBean("university",University.class);
+		university.showDetails();
+	}
+}
+
+========================================================================================
+🧩 Task 3 — MusicBand with Instruments Injection (List Collection Constructor Injection)
+
+🎯 Objective:
+Demonstrate constructor-based list injection where a band performs with multiple instruments.
+
+🧱 Class-wise Design
+
+1️. Instrument Class
+Attributes:
+
+String name
+
+String type
+
+Constructor:
+
+Initialize both fields
+
+Method:
+
+showInstrument() → display instrument info
+
+2️.MusicBand Class
+Attributes:
+
+String bandName
+
+List<Instrument> instruments
+
+Constructor:
+
+Inject both bandName and instruments via constructor
+
+Method:
+
+showBandDetails() → print band name and all instruments
+
+3️.AppConfig Class
+Responsibilities:
+
+@Configuration
+
+Define multiple Instrument beans (e.g., Guitar, Drums, Keyboard)
+
+Define MusicBand bean and inject list via constructor
+
+4. MainApp Class
+Responsibilities:
+
+Load AnnotationConfigApplicationContext
+
+Get MusicBand bean
+
+Call showBandDetails()
+
+📘 Expected Output:
+
+Music Band: RockNation
+Instruments Used:
+Name: Guitar (Type: String)
+Name: Drums (Type: Percussion)
+Name: Keyboard (Type: Electronic)
+
+
+ANS:
+
+package com.example.demo;
+
+public class Instrument {
+	String name;
+	String type;
+	public Instrument(String name, String type) {
+		super();
+		this.name = name;
+		this.type = type;
+	}
+
+	public void showInstrument() {
+		System.out.println("Name: "+name+" (Type: "+type+")");
+	}
+}
+
+
+
+
+package com.example.demo;
+
+import java.util.List;
+
+public class MusicBand {
+	String bandName;
+	List<Instrument> instruments;
+	
+	public MusicBand(String bandName, List<Instrument> instruments) {
+		super();
+		this.bandName = bandName;
+		this.instruments = instruments;
+	}
+	
+	public void showBandDetails() {
+		System.out.println("Music Band: "+bandName);
+		System.out.println("Instruments Used:");
+		for(Instrument i:instruments) {
+			i.showInstrument();
+		}
+	}
+}
+
+
+
+
+
+package com.example.demo;
+
+import java.util.List;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+@ComponentScan(basePackages = "com.example.demo")
+public class AppConfig {
+
+	
+	@Bean
+	Instrument instrument1() {
+		Instrument instrument=new Instrument("Guitar", "String");
+		return instrument;
+	}
+	
+	@Bean
+	Instrument instrument2() {
+		Instrument instrument=new Instrument("Drums", "Percussion");
+		return instrument;
+	}
+	
+	
+	@Bean
+	Instrument instrument3() {
+		Instrument instrument=new Instrument("Keyboard", "Electronic");
+		return instrument;
+	}
+	
+	
+	@Bean
+	MusicBand musicBand() {
+		MusicBand musicBand=new MusicBand("RockNation", List.of(instrument1(),instrument2(),instrument3()));
+		return musicBand;
+	}	
+}
+
+
+
+
+package com.example.demo;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+@SpringBootApplication
+public class MusicBandWithInstrumentsInjectionApplication {
+
+	public static void main(String[] args) {
+		AnnotationConfigApplicationContext ac=new AnnotationConfigApplicationContext(AppConfig.class);
+		MusicBand musicBand = ac.getBean("musicBand",MusicBand.class);
+		musicBand.showBandDetails();
+	}
+}
+
+
+

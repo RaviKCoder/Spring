@@ -1,0 +1,770 @@
+Spring Core Constructor Injection — Task 1
+🎯 Task Name: Vehicle Engine Example
+🧱 Objective:
+
+Demonstrate constructor-based dependency injection between two classes (Car and Engine).
+
+📘 Classes:
+🔹 Class 1 — Engine
+
+Fields: engineType (String)
+
+Constructor: to initialize engineType
+
+Method: showEngineType() → prints engine type.
+
+🔹 Class 2 — Car
+
+Field: engine (of type Engine)
+
+Constructor: to inject the Engine dependency.
+
+Method: displayCarDetails() → prints "Car is running with {engineType} engine".
+
+🔹 Configuration
+
+Use XML (<constructor-arg>).
+
+Create bean definitions for both Engine and Car.
+
+🔹 Main Class — TestApp
+
+Load Spring container.
+
+Retrieve Car bean.
+
+Call displayCarDetails().
+
+✅ Expected Output:
+Car is running with Diesel Engine
+
+
+ANS:
+
+package com.example.demo;
+
+public class Engine {
+String engineType;
+
+public Engine(String engineType) {
+	super();
+	this.engineType = engineType;
+}
+
+public void showEngineType() {
+	System.out.println("Engine type: "+engineType);
+}
+}
+
+
+
+package com.example.demo;
+
+public class Car {
+Engine engine;
+
+public Car(Engine engine) {
+	super();
+	this.engine = engine;
+}
+
+public void displayCarDetails() {
+	System.out.println("Car is running with "+engine.engineType+" Engine");
+}
+}
+
+
+
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="
+        http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+    <!-- bean definitions here -->
+    
+    <bean id="eng" class="com.example.demo.Engine">
+    <constructor-arg name="engineType" value="Diesel"></constructor-arg>
+    </bean>
+    
+    <bean id="cr" class="com.example.demo.Car">
+    <constructor-arg name="engine" ref="eng"></constructor-arg>
+    </bean>
+
+</beans>
+
+
+
+package com.example.demo;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.support.FileSystemXmlApplicationContext;
+
+@SpringBootApplication
+public class VehicleEngineExampleUsingConstructorInjectionApplication {
+
+	public static void main(String[] args) {
+		FileSystemXmlApplicationContext ac=new FileSystemXmlApplicationContext("src\\main\\resources\\applicationContext.xml");
+		Car car  = (Car)ac.getBean("cr");
+		car.displayCarDetails();
+	}
+}
+
+===============================================================================
+
+🧩 Spring Core Constructor Injection — Task 2
+🎯 Task Name: Employee Department Example
+🧱 Objective:
+
+Use constructor injection to inject one bean (Department) into another (Employee).
+
+📘 Classes:
+🔹 Class 1 — Department
+
+Fields: deptId (int), deptName (String)
+
+Constructor: initialize both fields.
+
+Method: getDepartmentDetails() → prints department info.
+
+🔹 Class 2 — Employee
+
+Fields: empId (int), empName (String), department (Department)
+
+Constructor: injects all three fields (including dependency).
+
+Method: showEmployeeInfo() → prints employee + department details.
+
+🔹 Configuration
+
+Define both beans.
+
+Use constructor injection for Employee.
+
+🔹 Main Class — TestEmployee
+
+Load Spring context.
+
+Get Employee bean.
+
+Display details.
+
+✅ Expected Output:
+Employee ID: 101
+Employee Name: John
+Department: IT
+
+ANS:
+package com.example.demo;
+
+public class Department {
+int deptId;
+String deptName;
+
+public Department(int deptId, String deptName) {
+	super();
+	this.deptId = deptId;
+	this.deptName = deptName;
+}
+
+public void getDepartmentDetails() {
+	System.out.println("DeptId: "+deptId);
+	System.out.println("DeptName: "+deptName);
+}
+}
+
+
+package com.example.demo;
+
+public class Employee {
+int empId;
+String empName;
+Department department;
+
+public Employee(int empId, String empName, Department department) {
+	super();
+	this.empId = empId;
+	this.empName = empName;
+	this.department = department;
+}
+
+public void showEmployeeInfo() {
+	System.out.println("Employee ID: "+empId);
+	System.out.println("Employee Name: "+empName);
+	System.out.println("Department Name: "+department.deptName);
+	System.out.println("Department Id: "+department.deptId);
+}
+}
+
+
+
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="
+        http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+    <!-- bean definitions here -->
+
+
+<bean id="dept" class="com.example.demo.Department">
+<constructor-arg name="deptId" value="100"></constructor-arg>
+<constructor-arg name="deptName" value="IT"></constructor-arg>
+</bean>
+
+<bean id="emp" class="com.example.demo.Employee">
+<constructor-arg name="empId" value="101"></constructor-arg>
+<constructor-arg name="empName" value="John"></constructor-arg>
+<constructor-arg name="department" ref="dept"></constructor-arg>
+</bean>
+</beans>
+
+
+package com.example.demo;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.support.FileSystemXmlApplicationContext;
+
+@SpringBootApplication
+public class EmployeeDepartmentExampleUsingConstructorInjectionApplication {
+
+public static void main(String[] args) {
+FileSystemXmlApplicationContext ac=new FileSystemXmlApplicationContext("src\\main\\resources\\applicationContext.xml");
+Employee employee = (Employee)ac.getBean("emp");
+employee.showEmployeeInfo();
+}
+}
+
+===============================================================================
+🧩 Spring Core Constructor Injection — Task 3
+🎯 Task Name: Student-Course Example
+🧱 Objective:
+
+Illustrate constructor injection with multiple parameters and nested objects.
+
+📘 Classes:
+🔹 Class 1 — Course
+
+Fields: courseId (int), courseName (String)
+
+Constructor: to set both fields.
+
+Method: showCourse() → prints course details.
+
+🔹 Class 2 — Student
+
+Fields: studentId (int), studentName (String), course (Course)
+
+Constructor: injects all dependencies.
+
+Method: displayStudentInfo() → prints student and course info.
+
+🔹 Configuration
+
+Use XML or annotation-based config.
+
+Inject Course into Student via constructor.
+
+🔹 Main Class — TestStudent
+
+Initialize Spring container.
+
+Retrieve Student bean.
+
+Call displayStudentInfo().
+
+✅ Expected Output:
+Student ID: 201
+Student Name: Alice
+Course: Spring Framework
+
+
+ANS:
+package com.example.demo;
+
+public class Course {
+int courseId;
+String courseName;
+
+public Course(int courseId, String courseName) {
+	super();
+	this.courseId = courseId;
+	this.courseName = courseName;
+}
+
+public void showCourse() {
+	System.out.println("course id: "+courseId);
+	System.out.println("course name: "+courseName);
+}
+}
+
+
+package com.example.demo;
+
+public class Student {
+int studentId;
+String studentName;
+Course course;
+
+public Student(int studentId, String studentName, Course course) {
+	super();
+	this.studentId = studentId;
+	this.studentName = studentName;
+	this.course = course;
+}
+
+public void displayStudentInfo() {
+	System.out.println("Student ID: "+studentId);
+	System.out.println("Student Name: "+studentName);
+	System.out.println("Course ID: "+course.courseId);
+	System.out.println("Course Name: "+course.courseName);
+}
+}
+
+
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="
+        http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+    <!-- bean definitions here -->
+
+<bean id="crs" class="com.example.demo.Course">
+<constructor-arg name="courseId" value="101"></constructor-arg>
+<constructor-arg name="courseName" value="Spring Framework"></constructor-arg>
+</bean>
+
+<bean id="stu" class="com.example.demo.Student">
+<constructor-arg name="studentId" value="201"></constructor-arg>
+<constructor-arg name="studentName" value="Ravi kumar"></constructor-arg>
+<constructor-arg name="course" ref="crs"></constructor-arg>
+</bean>
+</beans>
+
+
+package com.example.demo;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.support.FileSystemXmlApplicationContext;
+
+@SpringBootApplication
+public class StudentCourseExampleUsingConstructorInjectionApplication {
+
+	public static void main(String[] args) {
+		FileSystemXmlApplicationContext ac=new FileSystemXmlApplicationContext("src\\main\\resources\\applicationContext.xml");
+		Student student = (Student)ac.getBean("stu");
+		
+		student.displayStudentInfo();
+	}
+}
+
+
+=========================================================================================
+Spring Core Task4 — Online Shopping System (Constructor Injection with Multiple Objects)
+🎯 Objective:
+
+Build a Spring Core console-based application that simulates a simple Online Shopping System, 
+demonstrating Constructor Injection across multiple classes and layers.
+
+🧱 Project Overview:
+
+The system should:
+
+Create customer and product objects.
+
+Use a Service class to calculate total bill with tax and discounts.
+
+Inject dependencies using constructor-based injection.
+
+Follow a multi-class modular design.
+
+📦 Class Structure
+🔹 1️.Class — Product
+
+Purpose: Represents individual products available in the store.
+
+Fields:
+
+productId → int
+
+productName → String
+
+price → double
+
+Responsibilities:
+
+Constructor to initialize product details.
+
+Method: showProductDetails() → print product information.
+
+🔹 2️. Class — Customer
+
+Purpose: Represents a customer.
+
+Fields:
+
+customerId → int
+
+customerName → String
+
+address → String
+
+Responsibilities:
+
+Constructor to initialize details.
+
+Method: showCustomerInfo() → print customer info.
+
+🔹 3️.Class — Order
+
+Purpose: Represents an order placed by a customer for one or more products.
+
+Fields:
+
+orderId → int
+
+customer → Customer (dependency)
+
+product → Product (dependency)
+
+quantity → int
+
+Responsibilities:
+
+Constructor should inject Customer and Product objects.
+
+Method: showOrderDetails() → display customer + product info + quantity.
+
+Dependency Injection Used:
+
+Customer and Product injected into Order via constructor injection.
+
+🔹 4️. Class — BillService
+
+Purpose: Business logic to calculate total bill with tax and discounts.
+
+Fields:
+
+taxPercentage → double
+
+discountPercentage → double
+
+Constructor Injection:
+
+Inject values for tax and discount.
+
+Methods:
+
+calculateTotal(Order order) →
+
+Get product price × quantity.
+
+Add tax.
+
+Subtract discount.
+
+Return final bill amount.
+
+🔹 5️. Class — OnlineStore
+
+Purpose: Acts as the controller or orchestrator that connects all components.
+
+Dependencies:
+
+Order (injected)
+
+BillService (injected)
+
+Constructor Injection:
+
+Inject both dependencies in the constructor.
+
+Methods:
+
+generateInvoice() →
+
+Calls order’s details.
+
+Calls BillService to calculate final bill.
+
+Displays a complete invoice (Customer, Product, Quantity, Final Amount).
+
+🔹 6️.Configuration File (XML or Java-based)
+
+Responsibilities:
+
+Define beans for:
+
+Product
+
+Customer
+
+Order
+
+BillService
+
+OnlineStore
+
+Use constructor injection to connect all dependencies:
+
+Inject Customer and Product into Order.
+
+Inject Order and BillService into OnlineStore.
+
+🔹 7️. Main Class — TestApp
+
+Responsibilities:
+
+Load Spring container using ClassPathXmlApplicationContext or AnnotationConfigApplicationContext.
+
+Retrieve OnlineStore bean.
+
+Call generateInvoice() to display full order summary.
+
+📋 Expected Flow of Execution
+
+1️. Spring creates beans in this order:
+
+Product
+
+Customer
+
+Order (gets both Customer and Product)
+
+BillService
+
+OnlineStore (gets both Order and BillService)
+
+2️. When the main class runs:
+
+The generateInvoice() method prints:
+
+Customer details
+
+Product details
+
+Quantity ordered
+
+Tax and discount applied
+
+Final bill amount
+
+✅ Sample Output (Expected)
+=== INVOICE ===
+Customer ID: 101
+Customer Name: Sarah Khan
+Address: Mumbai
+
+Product ID: 501
+Product Name: Wireless Earbuds
+Price: ₹2500.00
+
+Quantity: 2
+--------------------------------
+Base Amount: ₹5000.00
+Tax (18%): ₹900.00
+Discount (10%): ₹500.00
+--------------------------------
+Final Bill: ₹5400.00
+Thank you for shopping with us!
+
+ANS:
+
+package com.example.demo;
+
+public class Product {
+	
+int productId;
+String productName;
+double price;
+
+public Product(int productId, String productName, double price) {
+	super();
+	this.productId = productId;
+	this.productName = productName;
+	this.price = price;
+}
+
+public void showProductDetails() {
+	System.out.println("Product id: "+productId);
+	System.err.println("Product name: "+productName);
+	System.out.println("Product price: "+price);
+}
+
+}
+
+
+
+package com.example.demo;
+
+public class Customer {
+	
+int customerId;
+String customerName;
+String address;
+
+public Customer(int customerId, String customerName, String address) {
+	super();
+	this.customerId = customerId;
+	this.customerName = customerName;
+	this.address = address;
+}
+
+public void showCustomerInfo() {
+	System.out.println("Customer id: "+customerId);
+	System.out.println("Customer name: "+customerName);
+	System.out.println("Customer address: "+address);
+}
+}
+
+
+
+
+package com.example.demo;
+
+public class Order {
+	
+int orderId;
+Customer customer;
+Product product;
+int quantity;
+
+public Order(int orderId, Customer customer, Product product, int quantity) {
+	super();
+	this.orderId = orderId;
+	this.customer = customer;
+	this.product = product;
+	this.quantity = quantity;
+}
+
+public void showOrderDetails() {
+	System.out.println("Customer id: "+customer.customerId);
+	System.out.println("Customer name: "+customer.customerName);
+	System.out.println("Address: "+customer.address);
+	System.out.println("Product id: "+product.productId);
+	System.out.println("Product name: "+product.productName);
+	System.out.println("Price: "+product.price);
+	System.out.println("Quantity: "+quantity);
+	
+}
+}
+
+
+
+
+
+package com.example.demo;
+
+public class BillService {
+	
+double taxPercentage;
+double discountPercentage;
+
+public BillService(double taxPercentage, double discountPercentage) {
+	super();
+	this.taxPercentage = taxPercentage;
+	this.discountPercentage = discountPercentage;
+}
+
+public double calculateTotal(Order order) {
+	double baseAmount=order.product.price*order.quantity;
+	System.out.println("Base Amount: "+baseAmount);
+	taxPercentage=baseAmount*(taxPercentage/100);
+	System.out.println("Tax: "+taxPercentage);
+	discountPercentage=baseAmount*(discountPercentage/100);
+	System.out.println("Discount: "+discountPercentage);
+	double finalBill=baseAmount+taxPercentage-discountPercentage;
+	return finalBill;
+	
+}
+}
+
+
+
+
+package com.example.demo;
+
+public class OnlineStore {
+Order order;
+BillService billService;
+
+public OnlineStore(Order order, BillService billService) {
+	super();
+	this.order = order;
+	this.billService = billService;
+}
+
+public void generateInvoice() {
+	order.showOrderDetails();
+	System.out.println("Final Bill: "+billService.calculateTotal(order));
+}
+
+}
+
+
+
+
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="
+        http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+    <!-- bean definitions here -->
+    <bean id="prd" class="com.example.demo.Product">
+    <constructor-arg name="productId" value="501"></constructor-arg>
+    <constructor-arg name="productName" value="Wireless Earbuds"></constructor-arg>
+    <constructor-arg name="price" value="2500"></constructor-arg>
+    </bean>
+    
+    <bean id="cust" class="com.example.demo.Customer">
+    <constructor-arg name="customerId" value="101"></constructor-arg>
+    <constructor-arg name="customerName" value="Ravi kumar"></constructor-arg>
+    <constructor-arg name="address" value="Jharkhand"></constructor-arg>
+    </bean>
+    
+    <bean id="ord" class="com.example.demo.Order">
+    <constructor-arg name="orderId" value="601"></constructor-arg>
+    <constructor-arg name="customer" ref="cust"></constructor-arg>
+    <constructor-arg name="product" ref="prd"></constructor-arg>
+    <constructor-arg name="quantity" value="2"></constructor-arg>
+    </bean>
+    
+    <bean id="bs" class="com.example.demo.BillService">
+    <constructor-arg name="taxPercentage" value="18"></constructor-arg>
+    <constructor-arg name="discountPercentage" value="10"></constructor-arg>
+    </bean>
+    
+    <bean id="ons" class="com.example.demo.OnlineStore">
+    <constructor-arg name="order" ref="ord"></constructor-arg>
+    <constructor-arg name="billService" ref="bs"></constructor-arg>
+    </bean>
+
+</beans>
+
+
+
+
+package com.example.demo;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.support.FileSystemXmlApplicationContext;
+
+@SpringBootApplication
+public class OnlineShoppingSystemUsingConstructorInjectionApplication {
+
+	public static void main(String[] args) {
+		FileSystemXmlApplicationContext ac=new FileSystemXmlApplicationContext("src\\main\\resources\\applicationContext.xml");
+		OnlineStore os = (OnlineStore)ac.getBean("ons");
+		os.generateInvoice();
+		System.out.println("Thank you for shopping with us!");
+	}
+
+}
+
+

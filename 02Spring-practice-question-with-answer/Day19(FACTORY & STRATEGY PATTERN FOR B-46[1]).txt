@@ -1,0 +1,598 @@
+PROGRAM -01
+-=-=-=-=-=-=-
+Career Placement Recommendation System
+-===========================-
+
+A Career Guidance Platform wants to recommend placements to students based on their skill category. The recommendation strategy should be selected dynamically from a properties file.
+
+Available Placement Strategies
+
+ITPlacementStrategy
+--------------------------
+Reads values from properties:
+
+it.minCgpa=6.5
+it.requiredSkills=Java,SQL,Spring
+it.baseSalary=450000
+
+
+If student CGPA ≥ minCgpa → eligible
+
+Salary = baseSalary + (bonus factor × CGPA)
+
+CorePlacementStrategy
+-----------------------------
+Properties:
+
+core.minCgpa=7.0
+core.requiredSkills=MechanicalDesign,Robotics
+core.salary=500000
+
+
+ManagementPlacementStrategy
+----------------------------------------
+Properties:
+
+mgmt.minCgpa=6.0
+mgmt.requiredSkills=Communication,Leadership
+mgmt.salary=400000
+
+Task Requirements :
+
+1. Create PlacementStrategy interface:
+
+String recommendPlacement(Student student);
+
+2. Implement strategy classes using @Value.
+3. Use @Configuration + @PropertySource to load:
+placement.type=it
+
+4. In AppConfig:(by using maven)
+
+Inject placement.type using @Value
+
+Return the correct strategy bean dynamically
+
+5. Create PlacementService to execute the strategy:
+
+public String getPlacementRecommendation(Student student)
+
+6. Main Program:
+
+Input: Student name, CGPA, skills
+
+Output: Recommended placement domain + salary + eligibility result
+
+Sample Output
+Selected Strategy: IT Placement
+Eligible: YES
+Recommended Salary: 465000
+Required Skills: Java, SQL, Spring
+
+
+ANS:
+
+placement.type=it
+
+it.minCgpa=6.0
+it.requiredSkills=Java,SQL,Spring
+it.baseSalary=450000
+
+core.minCgpa=7.0
+core.requiredSkills=MechanicalDesign,Robotics
+core.baseSalary=500000
+
+mgmt.minCgpa=6.0
+mgmt.requiredSkills=Communication,Leadership
+mgmt.baseSalary=400000
+
+
+
+
+
+package com.ravi.sbeans;
+
+public interface PlacementStrategy {
+	String recommendPlacement(Student student);
+}
+
+
+
+
+
+package com.ravi.sbeans;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+@Component
+public class ITPlacementStrategy implements PlacementStrategy{
+	
+	@Value("${it.minCgpa}")
+	double minCgpa;
+
+	@Value("${it.requiredSkills}")
+	List<String> requiredSkills;
+
+	@Value("${it.baseSalary}")
+	double baseSalary;
+
+	@Override
+	public String recommendPlacement(Student student) {
+		System.out.println("Selected Strategy: IT Placement");
+		System.out.println("Eligible: "+(minCgpa>=6.5 ?"Yes":"No"));
+		System.out.println("Recommended Salary :"+baseSalary);
+		System.out.println("Required Skills: "+requiredSkills);
+		return student.toString();
+	}
+
+}
+
+
+
+
+
+package com.ravi.sbeans;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+@Component
+public class CorePlacementStrategy implements PlacementStrategy{
+
+	@Value("${core.minCgpa}")
+    double minCgpa;
+
+	@Value("${core.requiredSkills}")
+	List<String> requiredSkills;
+
+	@Value("${core.baseSalary}")
+	double baseSalary;
+	
+	@Override
+	public String recommendPlacement(Student student) {
+		System.out.println("Selected Strategy: Core Placement");
+		System.out.println("Eligible: "+(minCgpa>=6.5 ?"Yes":"No"));
+		System.out.println("Recommended Salary :"+baseSalary);
+		System.out.println("Required Skills: "+requiredSkills);
+		return student.toString();
+	}
+
+}
+
+
+
+
+
+package com.ravi.sbeans;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+@Component
+public class ManagementPlacementStrategy implements PlacementStrategy{
+
+	@Value("${mgmt.minCgpa}")
+    double minCgpa;
+
+	@Value("${mgmt.requiredSkills}")
+	List<String> requiredSkills;
+
+	@Value("${mgmt.baseSalary}")
+	double baseSalary;
+	
+	@Override
+	public String recommendPlacement(Student student) {
+		System.out.println("Selected Strategy: Management Placement");
+		System.out.println("Eligible: "+(minCgpa>=6.5 ?"Yes":"No"));
+		System.out.println("Recommended Salary :"+baseSalary);
+		System.out.println("Required Skills: "+requiredSkills);
+		return student.toString();
+	}
+
+}
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Component;
+
+@Component
+public class ServicePlacement {
+	
+	@Autowired
+	@Qualifier("pStrategy")
+	PlacementStrategy placementStrategy;
+	
+	public void detrails(Student st) {
+		System.out.println(placementStrategy.recommendPlacement(st));
+	}
+
+}
+
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.PropertySource;
+
+@Configuration
+@ComponentScan(basePackages = "com.ravi")
+@PropertySource("com/ravi/commons/info.properties")
+public class AppConfig {
+	
+	@Value("${placement.type}")
+	public String type;//it
+	
+	
+	@Bean(name="pStrategy")
+	public PlacementStrategy placementStrategy() {
+		if(type.equalsIgnoreCase("it")) {
+			return new ITPlacementStrategy();
+		}
+		else if(type.equalsIgnoreCase("core"))
+		{
+			return new CorePlacementStrategy();
+		}
+		else if(type.equalsIgnoreCase("mgmt")){
+			return new ManagementPlacementStrategy();
+		}
+		else {
+			throw new IllegalArgumentException("Invalid type.");
+		}
+	}
+
+}
+
+
+
+
+
+package com.ravi.sbeans;
+
+public class Student {
+
+	String sname;
+
+	String srollno;
+
+	public Student(String sname, String srollno) {
+		super();
+		this.sname = sname;
+		this.srollno = srollno;
+		
+	}
+
+	@Override
+	public String toString() {
+		return "Student [sname=" + sname + ", srollno=" + srollno + "]";
+	}
+
+}
+
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+public class MainPlacement {
+
+	public static void main(String[] args) {
+		
+		try(AnnotationConfigApplicationContext ctx = new AnnotationConfigApplicationContext(AppConfig.class);){
+			ServicePlacement sp = ctx.getBean(ServicePlacement.class);
+			sp.detrails(new Student("Ravi", "101"));
+		}catch(Exception e) {
+			e.printStackTrace();
+		}
+	}
+}
+
+PROGRAM - 02
+------------------
+
+Life Goal Setting & Evaluation System
+---------------------------------------------
+
+A personal development app helps users achieve life goals.
+The goal-evaluation strategy must be loaded from properties to evaluate progress differently.
+
+Available Goal Evaluation Strategies
+
+FinancialGoalStrategy
+
+Properties:
+
+financial.targetAmount=1000000
+financial.monthlyRate=20000
+financial.deadlineMonths=24
+
+
+FitnessGoalStrategy
+
+Properties:
+
+fitness.targetWeightLoss=15
+fitness.weeks=20
+fitness.intensityLevel=high
+
+
+SkillGoalStrategy
+
+Properties:
+
+skill.targetHours=200
+skill.weeklyHoursPlanned=10
+skill.skillName=Full Stack Development
+
+Task Requirements
+1. Create GoalStrategy:
+String evaluateGoalProgress(GoalData data);
+
+2. Implement strategies using @Value.
+3. Use @PropertySource("classpath:goals.properties")
+4. Property used for dynamic Strategy Selection:
+goal.type=skill
+
+5. GoalService:
+public String getEvaluation(GoalData data)
+
+6. Main Program:
+
+Input: Work done (e.g., hours spent, weight lost, or amount saved)
+
+Output: Progress percentage + guidance message
+
+Sample Output
+Selected Strategy: SKILL GOAL
+Progress: 45%
+Keep practicing consistently!
+
+
+
+ANS:
+
+goal.type=financial
+
+financial.targetAmount=1000000
+financial.monthlyRate=20000
+financial.deadlineMonths=24
+
+fitness.targetWeightLoss=15
+fitness.weeks=20
+fitness.intensityLevel=high
+
+skill.targetHours=200
+skill.weeklyHoursPlanned=10
+skill.skillName=Full Stack Development
+
+
+
+
+package com.ravi.sbeans;
+
+public class GoalData {
+
+	private int workDone;
+
+	public GoalData(int workDone) {
+		super();
+		this.workDone = workDone;
+	}
+	
+	public int getWorkDone() {
+		return workDone;
+	}
+}
+
+
+
+
+package com.ravi.sbeans;
+
+public interface GoalStrategy {
+	String evaluateGoalProgress(GoalData data);
+}
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+@Component("skillGoalStrategy")
+public class SkillGoalStrategy implements GoalStrategy{
+	
+	@Value("${skill.targetHours}")
+	double targetHours;
+	
+	@Value("${skill.weeklyHoursPlanned}")
+	int weeklyHoursPlanned;
+	
+	@Value("${skill.skillName}")
+	String skillName;
+	
+	@Override
+	public String evaluateGoalProgress(GoalData data) {
+		double progress=((data.getWorkDone()/targetHours)*100);
+		return "Selected Strategy: SKILL GOAL\n"+"Progress: "+(int)progress+"%\n"+"Keep praticing consistency!";
+	}
+}
+
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+@Component("financialGoalStrategy")
+public class FinancialGoalStrategy implements GoalStrategy{
+
+	@Value("${financial.targetAmount}")
+	double targetAmount;
+	
+	@Value("${financial.monthlyRate}")
+	int monthlyRate;
+	
+	@Value("${financial.deadlineMonths}")
+	int deadlineMonths;
+	
+	@Override
+	public String evaluateGoalProgress(GoalData data) {
+		double progress=((data.getWorkDone()/targetAmount)*100);
+		return "Selected Strategy: Financial Goal\n"+"Progress: "+(int)progress+"%\n"+"monthlyRate :"+monthlyRate;
+	}
+
+}
+
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+@Component("fitnessGoalStrategy")
+public class FitnessGoalStrategy implements GoalStrategy{
+
+	@Value("${fitness.targetWeightLoss}")
+	double targetWeightLoss;
+	
+	@Value("${fitness.weeks}")
+	int weeks;
+	
+	@Value("${fitness.intensityLevel}")
+	String intensityLevel;
+	
+	@Override
+	public String evaluateGoalProgress(GoalData data) {
+		
+		double progress=((data.getWorkDone()/targetWeightLoss)*100);
+		return "Selected Strategy: Fitness Goal\n"+"Progress: "+(int)progress+"%\n"+"intensityLevel :"+intensityLevel;
+	}
+
+}
+
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Component;
+
+@Component("goalService")
+public class GoalService {
+
+	@Autowired
+	@Qualifier("gService")
+	GoalStrategy goalStrategy;
+	
+	public String getEvaluation(GoalData data) {
+		return goalStrategy.evaluateGoalProgress(data);
+		
+	}
+
+}
+
+
+
+
+
+
+package com.ravi.cnfg;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.PropertySource;
+
+import com.ravi.sbeans.FinancialGoalStrategy;
+import com.ravi.sbeans.FitnessGoalStrategy;
+import com.ravi.sbeans.GoalStrategy;
+import com.ravi.sbeans.SkillGoalStrategy;
+
+@Configuration
+@ComponentScan("com.ravi")
+@PropertySource("com/ravi/commons/info.properties")
+public class AppConfig {
+
+@Value("${goal.type}")	
+String type;
+
+@Bean("gService")
+GoalStrategy goalStrategy() {
+	if(type.equalsIgnoreCase("skill")) {
+		return new SkillGoalStrategy();
+	}
+	else if(type.equalsIgnoreCase("Financial")) {
+		return new FinancialGoalStrategy();
+	}
+	else if(type.equalsIgnoreCase("Fitness")) {
+		return new FitnessGoalStrategy();
+	}
+	else {
+		throw new IllegalArgumentException("Invalid argument");
+	}
+}	
+}
+
+
+
+
+
+
+package com.ravi.main;
+
+import java.util.Scanner;
+
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+import com.ravi.cnfg.AppConfig;
+import com.ravi.sbeans.GoalData;
+import com.ravi.sbeans.GoalService;
+
+public class Main {
+	public static void main(String[] args) {
+		Scanner sc=new Scanner(System.in);
+		System.out.print("Enter work done (amount saved / kg lost / hours spent): ");
+		int workdone=sc.nextInt();
+		AnnotationConfigApplicationContext ac=new AnnotationConfigApplicationContext(AppConfig.class);
+		try(sc;ac){
+			GoalService goalService = ac.getBean(GoalService.class);
+			String evaluation = goalService.getEvaluation(new GoalData(workdone));
+			System.out.println(evaluation);
+		}catch(Exception e) {
+			e.printStackTrace();
+		}
+	}
+}

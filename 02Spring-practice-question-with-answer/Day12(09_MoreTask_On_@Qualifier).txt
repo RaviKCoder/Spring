@@ -1,0 +1,544 @@
+1. Online Learning Platform 🎓💻📚
+===================================
+Problem Statement:
+-------------------
+You are building a Spring Core application that simulates an Online Learning Platform where Students can enroll in different Courses, 
+and each Course is delivered through a specific DeliveryMode (Online, Recorded, or Classroom).
+
+The system should use interfaces + implementations + dependency injection with @Qualifier.
+
+Requirements:
+Interfaces:
+
+Course → method String getCourseName()
+
+DeliveryMode → method String deliver(String courseName)
+
+Implementations (Courses):
+
+JavaCourse → "Java Programming"
+
+PythonCourse → "Python for Beginners"
+
+DataScienceCourse → "Data Science with ML"
+
+Implementations (Delivery Modes):
+
+OnlineDelivery → delivers "Live Online"
+
+RecordedDelivery → delivers "Recorded Video"
+
+ClassroomDelivery → delivers "In-Person Classroom"
+
+Business Rules:
+
+JavaCourse uses OnlineDelivery
+
+PythonCourse uses RecordedDelivery
+
+DataScienceCourse uses ClassroomDelivery
+
+Controller:
+
+LearningController with methods:
+
+enrollJavaCourse()
+
+enrollPythonCourse()
+
+enrollDataScienceCourse()
+
+Each method prints:
+
+Enrolled in <CourseName>
+Delivered via <DeliveryMode>
+
+Config:
+f
+Use @ComponentScan, @Autowired, @Qualifier.
+
+No XML.
+
+Execution:
+
+In MainApp, load Spring context, get LearningController, and test enrollments.
+
+ANS1:
+
+package com.ravi.sbeans;
+
+import org.springframework.stereotype.Component;
+
+@Component("javaCourse")
+public class JavaCourse implements Course{
+
+	@Override
+	public String getCourseName() {
+		return "Java Programming";
+	}
+}
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.stereotype.Component;
+
+@Component("pythonCourse")
+public class PythonCourse implements Course {
+
+	@Override
+	public String getCourseName() {
+		return "Python for Beginners";
+	}
+}
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.stereotype.Component;
+
+@Component("dataScienceCourse")
+public class DataScienceCourse implements Course {
+
+	@Override
+	public String getCourseName() {
+		
+		return "Data Science with ML";
+	}
+}
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.stereotype.Component;
+
+@Component("onlineDelivery")
+public class OnlineDelivery implements DeliveryMode {
+
+	@Override
+	public String deliver(String courseName) {
+		
+		return courseName;
+	}
+
+}
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.stereotype.Component;
+
+@Component("recordedDelivery")
+public class RecordedDelivery implements DeliveryMode {
+
+	@Override
+	public String deliver(String courseName) {
+		
+		return courseName;
+	}
+
+}
+
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.stereotype.Component;
+
+@Component("classroomDelivery")
+public class ClassroomDelivery implements DeliveryMode {
+
+	@Override
+	public String deliver(String courseName) {
+		
+		return courseName;
+	}
+
+}
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Component;
+
+@Component("learningController")
+public class LearningController {
+	
+	@Autowired
+	@Qualifier("javaCourse")
+	Course course1;
+	@Autowired
+	@Qualifier("onlineDelivery")
+	DeliveryMode deliveryMode1;
+	
+	@Autowired
+	@Qualifier("pythonCourse")
+	Course course2;
+	@Autowired
+	@Qualifier("recordedDelivery")
+	DeliveryMode deliveryMode2;
+	
+	
+	@Autowired
+	@Qualifier("dataScienceCourse")
+	Course course3;
+	@Autowired
+	@Qualifier("classroomDelivery")
+	DeliveryMode deliveryMode3;
+	
+	public void enrollJavaCourse() {
+		System.out.println(course1.getCourseName()+" uses "+deliveryMode1.deliver("onlineDelivery"));
+	}
+
+	public void enrollPythonCourse() {
+		System.out.println(course2.getCourseName()+" uses "+deliveryMode2.deliver("recordedDelivery"));
+	}
+	
+	public void enrollDataScienceCourse() {
+		System.out.println(course3.getCourseName()+" uses "+deliveryMode3.deliver("classroomDelivery"));
+	}
+
+
+}
+
+
+
+
+package com.ravi.cnfg;
+
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+@ComponentScan(basePackages = "com.ravi.sbeans")
+public class AppConfig {
+
+}
+
+
+
+
+
+package com.ravi.main;
+
+import java.lang.ModuleLayer.Controller;
+
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+import com.ravi.cnfg.AppConfig;
+import com.ravi.sbeans.LearningController;
+
+public class Main {
+	
+ public static void main(String[] args) {
+	 AnnotationConfigApplicationContext ac=new AnnotationConfigApplicationContext(AppConfig.class);
+	 LearningController learningController = ac.getBean(LearningController.class);
+	 learningController.enrollJavaCourse();
+	 learningController.enrollPythonCourse();
+	 learningController.enrollDataScienceCourse();
+}
+}
+
+
+
+
+ANS2:
+
+
+3. Ride Sharing System 🚖🚲🚙
+==============================
+Problem Statement:
+
+You are designing a Ride Sharing System where users can book different types of vehicles (Car, Bike, Auto) and each ride can use different Payment Methods (Cash, Wallet, Card).
+
+You must design the system with interfaces, implementations, and Spring DI with @Qualifier.
+
+Requirements:
+Interfaces:
+
+Vehicle → String ride()
+
+PaymentMethod → String pay(double amount)
+
+Implementations (Vehicle):
+
+Car → "Car ride started"
+
+Bike → "Bike ride started"
+
+Auto → "Auto ride started"
+
+Implementations (Payment Method):
+
+CashPayment → "Paid <amount> in Cash"
+
+WalletPayment → "Paid <amount> using Wallet"
+
+CardPayment → "Paid <amount> using Card"
+
+Business Rules:
+
+Car uses CardPayment
+
+Bike uses WalletPayment
+
+Auto uses CashPayment
+
+Controller:
+
+RideController with methods:
+
+bookCar(double amount)
+
+bookBike(double amount)
+
+bookAuto(double amount)
+
+Each method prints ride + payment.
+
+
+
+ANS:
+
+package com.ravi.sbeans;
+
+public interface Vehicle {
+	public String ride();
+
+}
+
+
+
+package com.ravi.sbeans;
+
+public interface PaymentMethod {
+	public String pay(double amount);
+}
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Component;
+
+@Component("car")
+public class Car implements Vehicle{
+
+	@Autowired
+	@Qualifier("cardPayment")
+	PaymentMethod paymentMethod;
+	
+	
+	@Override
+	public String ride() {
+		
+		return "Car ride started";
+	}
+
+}
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Component;
+
+@Component("bike")
+public class Bike implements Vehicle {
+
+	@Autowired
+	@Qualifier("walletPayment")
+	PaymentMethod paymentMethod;
+	
+	
+	@Override
+	public String ride() {
+		return "Bike ride started";
+	}
+}
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Component;
+
+@Component("auto")
+public class Auto implements Vehicle{
+
+	@Autowired
+	@Qualifier("cashPayment")
+	PaymentMethod paymentMethod;
+	
+	@Override
+	public String ride() {
+		return "Auto ride started";
+	}
+
+}
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.stereotype.Component;
+
+@Component("cashPayment")
+public class CashPayment implements PaymentMethod{
+
+	@Override
+	public String pay(double amount) {
+		
+		return "Paid <"+amount+"> in Cash";
+	}
+
+}
+
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.stereotype.Component;
+
+@Component("walletPayment")
+public class WalletPayment implements PaymentMethod{
+	@Override
+	public String pay(double amount) {
+		return "Paid <"+amount+"> using Wallet";
+	}
+
+}
+
+
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.stereotype.Component;
+
+@Component("cardPayment")
+public class CardPayment implements PaymentMethod{
+
+	@Override
+	public String pay(double amount) {
+		return "Paid <"+amount+"> using Card";
+	}
+
+}
+
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Component;
+
+
+@Component("rideController")
+public class RideController {
+	@Autowired
+	@Qualifier("car")
+	Vehicle vehicle1;
+	
+	@Autowired
+	@Qualifier("cardPayment")
+	PaymentMethod paymentMethod1;
+	
+	@Autowired
+	@Qualifier("bike")
+	Vehicle vehicle2;
+	
+	@Autowired
+	@Qualifier("walletPayment")
+	PaymentMethod paymentMethod2;
+	
+	@Autowired
+	@Qualifier("auto")
+	Vehicle vehicle3;
+	
+	@Autowired
+	@Qualifier("cashPayment")
+	PaymentMethod paymentMethod3;
+	
+	
+	
+	
+	public void bookCar(double amount) {
+		System.out.println(vehicle1.ride()+" "+paymentMethod1.pay(amount));
+	}
+
+	public void bookBike(double amount) {
+		System.out.println(vehicle2.ride()+" "+paymentMethod2.pay(amount));
+	}
+	
+	public void bookAuto(double amount) {
+		System.out.println(vehicle3.ride()+" "+paymentMethod3.pay(amount));
+	}
+
+
+}
+
+
+
+
+
+
+package com.ravi.cnfg;
+
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+@ComponentScan(basePackages = "com.ravi.sbeans")
+public class AppConfig {
+
+}
+
+
+
+
+package com.ravi.main;
+
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+import com.ravi.cnfg.AppConfig;
+import com.ravi.sbeans.RideController;
+
+public class Main {
+	public static void main(String[] args) {
+		AnnotationConfigApplicationContext ac=new AnnotationConfigApplicationContext(AppConfig.class);
+		RideController rideController = ac.getBean(RideController.class);
+		
+		rideController.bookCar(300.0);
+		rideController.bookBike(200.0);
+		rideController.bookAuto(100.0);
+	}
+}
+

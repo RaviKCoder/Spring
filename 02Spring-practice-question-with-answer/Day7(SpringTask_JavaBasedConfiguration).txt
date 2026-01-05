@@ -1,0 +1,909 @@
+
+
+                                                          Java-Based Configuration using AppConfig
+
+🎯 Objective
+Task 1 — School with Principal and Address Injection
+🎯 Objective
+
+Demonstrate multiple object injection using AppConfig in Spring 5 where a School depends on both Principal and Address objects.
+
+🧱 Class-wise Design
+1️.Principal Class
+
+Attributes:
+
+String name
+
+int experience
+
+Methods:
+
+Setter methods and a display method to show principal details.
+
+2️.Address Class
+
+Attributes:
+
+String city
+
+String state
+
+Methods:
+
+Setter methods and a method to display address info.
+
+3️.School Class
+
+Attributes:
+
+String schoolName
+
+Principal principal
+
+Address address
+
+Methods:
+
+Setter methods for all fields.
+
+showDetails() method to display complete school information.
+
+4️.AppConfig Class
+
+Responsibilities:
+
+Annotated with @Configuration.
+
+Define beans for Principal, Address, and School.
+
+Inject both Principal and Address beans into the School bean.
+
+5️.MainApp Class
+
+Responsibilities:
+
+Load Spring context using AnnotationConfigApplicationContext.
+
+Retrieve the School bean and call showDetails().
+
+📘 Expected Output
+========================
+School: Sunshine High School
+Principal: Dr. Anil Kumar (20 years experience)
+Location: Hyderabad, Telangana
+
+
+ANS:
+
+package com.example.demo;
+
+public class Principal {
+	String name;
+	int experience;
+	
+	public void setName(String name) {
+		this.name = name;
+	}
+	public void setExperience(int experience) {
+		this.experience = experience;
+	}
+
+	public void showPrincipalInfo() {
+		System.out.println("Principal: "+name+" ("+experience+" years of experience)");
+	}
+}
+
+
+
+package com.example.demo;
+
+public class Address {
+	String city;
+	String state;
+	
+	public void setCity(String city) {
+		this.city = city;
+	}
+	public void setState(String state) {
+		this.state = state;
+	}
+	
+	public void showAddressInfo() {
+		System.out.println("Location: "+city+" , "+state);
+	}
+}
+
+
+
+package com.example.demo;
+
+public class School {
+	String schoolName;
+	Principal principal;
+	Address address;
+	
+	public void setSchoolName(String schoolName) {
+		this.schoolName = schoolName;
+	}
+	public void setPrincipal(Principal principal) {
+		this.principal = principal;
+	}
+	public void setAddress(Address address) {
+		this.address = address;
+	}
+
+	public void showDetails() {
+		System.out.println("School: "+schoolName);
+		principal.showPrincipalInfo();
+		address.showAddressInfo();
+	}
+}
+
+
+
+
+
+package com.example.demo;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+@ComponentScan(basePackages = "com.example.demo")
+public class AppConfig {
+	
+	@Bean
+	Principal principal()
+	{
+		Principal p=new Principal();
+		p.setName("Dr. Anil Kumar");
+		p.setExperience(4);
+		return p;
+	}
+	
+	@Bean
+	Address address() {
+		Address a=new Address();
+		a.setCity("Hyderabad");
+		a.setState("Telangana");
+		return a;
+	}
+	
+	@Bean
+	School school(){
+		School s=new School();
+		s.setSchoolName("Sunshine High School");
+		s.setPrincipal(principal());
+		s.setAddress(address());
+		return s;
+		
+	}
+}
+
+
+
+package com.example.demo;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+@SpringBootApplication
+public class SchoolWithPrincipalAndAddressInjectionApplication {
+
+	public static void main(String[] args) {
+		AnnotationConfigApplicationContext ac=new AnnotationConfigApplicationContext(AppConfig.class);
+		School school = ac.getBean("school",School.class);
+		school.showDetails();
+	}
+}
+===========================================================================================
+Task 2 — Employee with Department and Address Injection
+🎯 Objective
+Illustrate multiple bean injection in Spring 5 using setter-based dependency injection configured through AppConfig.
+
+🧱 Class-wise Design
+1️.Department Class
+
+Attributes:
+
+int deptId
+
+String deptName
+
+Methods:
+
+Setter methods and showDepartment().
+
+2️.Address Class
+
+Attributes:
+
+String city
+
+String country
+
+Methods:
+
+Setter methods and showAddress().
+
+3️. Employee Class
+
+Attributes:
+
+int empId
+
+String empName
+
+Department department
+
+Address address
+
+Methods:
+
+Setter methods for all fields.
+
+showEmployeeDetails() method to display all info.
+
+4️.AppConfig Class
+
+Responsibilities:
+
+Annotated with @Configuration.
+
+Define beans for Department, Address, and Employee.
+
+Inject both supporting beans (Department, Address) into the Employee bean.
+
+5️. MainApp Class
+
+Responsibilities:
+
+Load Spring context.
+
+Get Employee bean.
+
+Call showEmployeeDetails().
+
+📘 Expected Output:
+---------------------
+Employee ID: 101, Name: Rohit Sharma
+Department: IT
+Address: Pune, India
+
+
+ANS:
+
+package com.example.demo;
+
+public class Department {
+	int deptId;
+	String deptName;
+	
+	public void setDeptId(int deptId) {
+		this.deptId = deptId;
+	}
+	public void setDeptName(String deptName) {
+		this.deptName = deptName;
+	}
+	
+	public void  showDepartment() {
+		System.out.println("Department: "+deptName);
+	}
+}
+
+
+
+package com.example.demo;
+
+public class Address {
+	String city;
+	String country;
+	
+	public void setCity(String city) {
+		this.city = city;
+	}
+	public void setCountry(String country) {
+		this.country = country;
+	}
+	
+	public void showAddress() {
+		System.out.println("Address: "+city+" , "+country);
+	}
+}
+
+
+
+package com.example.demo;
+
+public class Employee {
+	int empId;
+	String empName;
+	Department department;
+	Address address;
+	
+	public void setEmpId(int empId) {
+		this.empId = empId;
+	}
+	public void setEmpName(String empName) {
+		this.empName = empName;
+	}
+	public void setDepartment(Department department) {
+		this.department = department;
+	}
+	public void setAddress(Address address) {
+		this.address = address;
+	}
+	
+	public void showEmployeeDetails() {
+		System.out.println("Employee ID: "+empId+" , Name: "+empName);
+		department.showDepartment();
+		address.showAddress();
+	}
+}
+
+
+
+package com.example.demo;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+@ComponentScan(basePackages = "com.example.demo")
+public class AppConfig {
+
+	@Bean
+		Department department() {
+		Department department=new Department();
+		department.setDeptId(111);
+		department.setDeptName("IT");
+		return department;
+	}
+	
+	
+	@Bean
+	Address address() {
+		Address address=new Address();
+		address.setCity("Pune");
+		address.setCountry("India");
+		return address;
+	}
+	
+	@Bean
+	Employee employee() {
+		Employee employee=new Employee();
+		employee.setEmpId(101);
+		employee.setEmpName("Rohit Sharma");
+		employee.setDepartment(department());
+		employee.setAddress(address());
+		return employee;
+	}
+}
+
+
+
+package com.example.demo;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+@SpringBootApplication
+public class EmployeeWithDepartmentAndAddressInjectionApplication {
+
+	public static void main(String[] args) {
+		AnnotationConfigApplicationContext ac=new AnnotationConfigApplicationContext(AppConfig.class);
+		Employee employee = ac.getBean("employee",Employee.class);
+		employee.showEmployeeDetails();
+	}
+}
+=============================================================================================
+
+Task 3 — Company and Multiple Departments Injection.
+Demonstrate setter-based dependency injection using a List collection in Spring 5, configured through Java-based configuration (AppConfig class) instead of XML.
+
+🧱 Class-wise Design
+1️.Department Class
+
+Attributes:
+
+String deptName
+
+int deptId
+
+Methods:
+
+Setter methods for both fields.
+
+A method showDepartment() to display department details.
+
+2️.Company Class
+
+Attributes:
+
+List<Department> departments
+
+Methods:
+
+Setter method to inject the list of departments.
+
+showDepartments() method to iterate and print department information.
+
+3️. AppConfig Class (Java-based Configuration)
+
+Responsibilities:
+
+Annotated with @Configuration.
+
+Define multiple Department beans (dept1, dept2, dept3) with unique data.
+
+Define one Company bean.
+
+Inject the list of department beans into the Company bean using Arrays.asList() inside the @Bean method.
+
+4️. Main Class
+
+Responsibilities:
+
+Create an ApplicationContext using AnnotationConfigApplicationContext.
+
+Load the AppConfig class.
+
+Retrieve the Company bean from the context.
+
+Invoke showDepartments() to display all department details.
+
+📘 Expected Output
+---- Company Departments ----
+Department ID: 101, Name: IT
+Department ID: 102, Name: HR
+Department ID: 103, Name: Finance
+
+
+ANS:
+
+package com.example.demo;
+
+public class Department {
+	String deptName;
+	int deptId;
+	
+	public void setDeptName(String deptName) {
+		this.deptName = deptName;
+	}
+	public void setDeptId(int deptId) {
+		this.deptId = deptId;
+	}
+	
+	public void showDepartment() {
+		System.out.println("Department ID: "+deptId+" , Name: "+deptName);
+	}
+}
+
+
+
+package com.example.demo;
+
+import java.util.List;
+
+public class Company {
+	List<Department> departments;
+
+	public void setDepartments(List<Department> departments) {
+		this.departments = departments;
+	}
+	
+	public void showDepartments() {
+		System.out.println("---- Company Departments ----");
+		for(Department d:departments) {
+			d.showDepartment();
+		}
+	}
+}
+
+
+
+
+package com.example.demo;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+@ComponentScan(basePackages = "com.example.demo")
+public class AppConfig {
+
+	
+	@Bean
+	Department department1() {
+		Department department=new Department();
+		department.setDeptId(101);
+		department.setDeptName("IT");
+		return department;
+	}
+	
+	@Bean
+	Department department2() {
+		Department department=new Department();
+		department.setDeptId(102);
+		department.setDeptName("HR");
+		return department;
+	}
+	
+	@Bean
+	Department department3() {
+		Department department=new Department();
+		department.setDeptId(103);
+		department.setDeptName("Finance");
+		return department;
+	}
+	
+	@Bean
+	Company company() {
+		Company company=new Company();
+		List<Department> list=new ArrayList<>();
+		list.add(department1());
+		list.add(department2());
+		list.add(department3());
+		company.setDepartments(list);
+		return company;
+	}
+}
+
+
+
+package com.example.demo;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+@SpringBootApplication
+public class CompanyAndMultipleDepartmentsInjectionApplication {
+
+	public static void main(String[] args) {
+		AnnotationConfigApplicationContext ac=new AnnotationConfigApplicationContext(AppConfig.class);
+		Company company = ac.getBean("company",Company.class);
+		company.showDepartments();
+	}
+}
+
+==============================================================================================
+Task 4 — Restaurant and Multiple Menu Items Injection
+🎯 Objective
+Demonstrate setter-based collection injection using AppConfig where a restaurant has multiple menu items.
+
+🧱 Class-wise Design
+1️. MenuItem Class
+
+Attributes:
+
+int itemId
+
+String itemName
+
+double price
+
+Methods:
+
+Setter methods for each.
+
+A method showItem() to display item details.
+
+2️. Restaurant Class
+
+Attributes:
+
+String restaurantName
+
+List<MenuItem> menuItems
+
+Methods:
+
+Setter methods.
+
+showMenu() to list all menu items.
+
+3️. AppConfig Class
+
+Responsibilities:
+
+Marked with @Configuration.
+
+Define beans for different MenuItems like Pizza, Burger, Pasta.
+
+Create a Restaurant bean and inject the list of MenuItem beans using setter injection.
+
+4️. Main Class
+
+Responsibilities:
+
+Load AppConfig using AnnotationConfigApplicationContext.
+
+Retrieve the Restaurant bean.
+
+Call showMenu().
+
+📘 Expected Output
+Restaurant: SpiceHub
+Menu:
+Item ID: 101, Name: Pizza, Price: 250.0
+Item ID: 102, Name: Burger, Price: 150.0
+Item ID: 103, Name: Pasta, Price: 200.0
+
+
+ANS:
+
+package com.example.demo;
+
+public class MenuItem {
+
+	int itemId;
+	String itemName;
+	double price;
+	
+	public void setItemId(int itemId) {
+		this.itemId = itemId;
+	}
+	public void setItemName(String itemName) {
+		this.itemName = itemName;
+	}
+	public void setPrice(double price) {
+		this.price = price;
+	}
+
+	public void showItem() {
+		System.out.println("Item Id: "+itemId+" , Name: "+itemName+" , Name: "+price);
+
+	}
+}
+
+
+
+package com.example.demo;
+
+import java.util.List;
+
+public class Restaurant {
+	String restaurantName;
+	List<MenuItem> menuItems;
+	
+	public void setRestaurantName(String restaurantName) {
+		this.restaurantName = restaurantName;
+	}
+	public void setMenuItems(List<MenuItem> menuItems) {
+		this.menuItems = menuItems;
+	}
+
+	public void showMenu() {
+		System.out.println("Restaurant: "+restaurantName);
+		System.out.println("Menu:");
+		for(MenuItem m:menuItems) {
+			m.showItem();
+		}
+	}
+}
+
+
+
+
+package com.example.demo;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+@ComponentScan(basePackages = "com.example.demo")
+public class AppConfig {
+
+	@Bean
+	MenuItem menuItem1() {
+		MenuItem menuItem=new MenuItem();
+		menuItem.setItemId(101);
+		menuItem.setItemName("Pizza");
+		menuItem.setPrice(250);
+		return menuItem;
+	}
+	
+	@Bean
+	MenuItem menuItem2() {
+		MenuItem menuItem=new MenuItem();
+		menuItem.setItemId(102);
+		menuItem.setItemName("Burger");
+		menuItem.setPrice(150);
+		return menuItem;
+	}
+	
+	@Bean
+	MenuItem menuItem3() {
+		MenuItem menuItem=new MenuItem();
+		menuItem.setItemId(103);
+		menuItem.setItemName("Pasta");
+		menuItem.setPrice(200);
+		return menuItem;
+	}
+	
+	@Bean
+	Restaurant restaurant() {
+		Restaurant restaurant=new Restaurant();
+		restaurant.setRestaurantName("SpiceHub");
+		
+		List<MenuItem> list=new ArrayList<>();
+		list.add(menuItem1());
+		list.add(menuItem2());
+		list.add(menuItem3());
+		restaurant.setMenuItems(list);
+		
+		return restaurant;
+	}
+}
+
+
+
+
+package com.example.demo;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+@SpringBootApplication
+public class RestaurantAndMultipleMenuItemsInjectionApplication {
+
+	public static void main(String[] args) {
+		AnnotationConfigApplicationContext ac=new AnnotationConfigApplicationContext(AppConfig.class);
+		Restaurant restaurant = ac.getBean("restaurant",Restaurant.class);
+		
+		restaurant.showMenu();
+	}
+}
+
+===================================================================================================
+Task 5 — Bank and Branches Injection.
+🎯 Objective
+Demonstrate setter-based dependency injection using a Map collection in Spring 5, where a Bank manages multiple branch codes and their respective locations.
+
+🧱 Class-wise Design
+1️.Bank Class
+
+Attributes:
+
+String bankName
+
+Map<String, String> branches → (key = branch code, value = branch location)
+
+Methods:
+
+Setter methods for both attributes.
+
+showBranches() method to display branch details.
+
+2️.AppConfig Class
+
+Responsibilities:
+
+Annotated with @Configuration.
+
+Define a Bank bean.
+
+Inside @Bean, inject branch data using a Map.of() or similar approach.
+
+Populate entries such as:
+
+"B001" → "Hyderabad"
+
+"B002" → "Chennai"
+
+"B003" → "Pune"
+
+3️. MainApp Class
+
+Responsibilities:
+
+Load Spring context via AnnotationConfigApplicationContext.
+
+Get Bank bean.
+
+Call showBranches() to print all branch details.
+
+📘 Expected Output
+Bank Name: Axis Bank
+Branch Details:
+Code: B001 → Hyderabad
+Code: B002 → Chennai
+Code: B003 → Pune
+
+ANS:
+
+package com.example.demo;
+
+import java.util.Map;
+
+public class Bank {
+	String bankName;
+	Map<String, String> branches;
+	
+	public void setBankName(String bankName) {
+		this.bankName = bankName;
+	}
+	public void setBranches(Map<String, String> branches) {
+		this.branches = branches;
+	}
+	
+	public void showBranches() {
+		System.out.println("Bank Name: "+bankName);
+		for(Map.Entry<String, String> entry:branches.entrySet()) {
+			String key = entry.getKey();
+			String value = entry.getValue();
+			
+			System.out.println(key + " " + value);
+			
+		 
+		}
+	}
+}
+
+
+package com.example.demo;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+@ComponentScan(basePackages = "com.example.demo")
+public class AppConfig {
+	@Bean
+	Bank bank() {
+		Bank bank=new Bank();
+		
+		bank.setBankName("Axis Bank");
+		
+		Map<String,String> map=new HashMap<>();
+		map.put("B001", "Hyderabad");
+		map.put("B002", "Chennai");
+		map.put("B003","Pune");
+		bank.setBranches(map);
+		
+		//or
+//		bank.setBranches(Map.of("B001", "Hyderabad","B002", "Chennai","B003","Pune"));
+		return bank;
+	}
+}
+
+
+
+
+package com.example.demo;
+
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+@SpringBootApplication
+public class BankAndBranchesInjectionApplication {
+
+	public static void main(String[] args) {
+		AnnotationConfigApplicationContext ac=new AnnotationConfigApplicationContext(AppConfig.class);
+		Bank bank = ac.getBean(Bank.class);
+		
+		bank.showBranches();
+	}
+
+}
+
+

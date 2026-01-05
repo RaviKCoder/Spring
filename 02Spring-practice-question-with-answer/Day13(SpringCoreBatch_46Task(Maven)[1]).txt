@@ -1,0 +1,760 @@
+🧾 Task 1 – Employee Salary Slip Generator (Maven + Annotation Only)
+🎯 Objective:
+
+Generate a detailed salary slip using Spring Core annotations only
+
+⚙️ Requirements:
+
+1. Create Maven Project:
+Project Name: EmployeeSalarySlipApp
+Add Spring Core dependency in pom.xml.
+
+2. Classes to Create:
+
+➤ Employee.java
+
+Annotate with @Component
+
+Fields:
+id (int), name (String), basicSalary (double), hra (double), da (double), taxPercentage (double)
+
+Initialize fields through constructor or setter.
+
+➤ SalarySlipService.java
+
+Annotate with @Service
+
+Inject Employee using @Autowired
+
+Method:
+
+public void generateSlip()
+
+
+Calculate:
+
+grossSalary = basicSalary + hra + da
+
+taxAmount = (grossSalary * taxPercentage) / 100
+
+netSalary = grossSalary - taxAmount
+
+Print formatted salary slip.
+
+➤ AppConfig.java
+
+Annotate with @Configuration and @ComponentScan("com.yourpackage")
+
+➤ MainApp.java
+
+Use AnnotationConfigApplicationContext(AppConfig.class)
+
+Get SalarySlipService bean and call generateSlip().
+
+✅ Expected Output:
+Salary Slip for John
+Gross Salary: 50000
+Tax Deducted: 5000
+Net Salary: 45000
+
+
+ANS:
+
+package com.ravi.sbeans;
+
+import org.springframework.stereotype.Component;
+
+public class Employee {
+	int id;
+	String name;  
+	double basicSalary; 
+	double hra; 
+	double da;  
+	double taxPercentage;
+	
+	public Employee(int id, String name, double basicSalary, double hra, double da, double taxPercentage) {
+		super();
+		this.id = id;
+		this.name = name;
+		this.basicSalary = basicSalary;
+		this.hra = hra;
+		this.da = da;
+		this.taxPercentage = taxPercentage;
+	}
+}
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Component;
+
+@Component("salarySlipService")
+public class SalarySlipService {
+	
+	@Autowired
+	Employee employee;
+	
+	public void generateSlip() {
+		double grossSalary = employee.basicSalary + employee.hra + employee.da;
+				double taxAmount = (grossSalary * employee.taxPercentage) / 100;
+				double netSalary = grossSalary - taxAmount;
+				
+				System.out.println("Salary Slip for "+employee.name);
+				System.out.println("Gross Salary: "+grossSalary);
+				System.out.println("Tax Deducted: "+taxAmount);
+				System.out.println("Net Salary: "+netSalary);
+	}
+
+}
+
+
+
+package com.ravi.cnfg;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.stereotype.Component;
+
+import com.ravi.sbeans.Employee;
+
+@Configuration
+@ComponentScan(basePackages = "com.ravi.sbeans")
+public class AppConfig {
+	
+	@Bean
+	Employee employee() {
+		Employee employee=new Employee(111, "Ravi", 49100.0, 500.0,400.0, 10.0);
+		return employee;
+	}
+}
+
+
+
+package com.ravi.main;
+
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+import com.ravi.cnfg.AppConfig;
+import com.ravi.sbeans.SalarySlipService;
+
+public class MainApp {
+
+	public static void main(String[] args) {
+		AnnotationConfigApplicationContext ac=new AnnotationConfigApplicationContext(AppConfig.class);
+		SalarySlipService salarySlipService = ac.getBean(SalarySlipService.class);
+		
+		salarySlipService.generateSlip();
+	}
+
+}
+
+
+
+
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>nit</groupId>
+  <artifactId>MavenProjo1</artifactId>
+  <version>0.0.1-SNAPSHOT</version>
+
+  <name>MavenProjo1</name>
+  <!-- FIXME change it to the project's website -->
+  <url>http://www.example.com</url>
+
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <maven.compiler.release>17</maven.compiler.release>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>org.junit</groupId>
+        <artifactId>junit-bom</artifactId>
+        <version>5.11.0</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter-api</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <!-- Optionally: parameterized tests support -->
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter-params</artifactId>
+      <scope>test</scope>
+    </dependency>
+    
+    <!-- https://mvnrepository.com/artifact/org.springframework/spring-context-support -->
+<dependency>
+    <groupId>org.springframework</groupId>
+    <artifactId>spring-context-support</artifactId>
+    <version>7.0.0-M1</version>
+</dependency>
+    
+  </dependencies>
+
+  <build>
+    <pluginManagement><!-- lock down plugins versions to avoid using Maven defaults (may be moved to parent pom) -->
+      <plugins>
+        <!-- clean lifecycle, see https://maven.apache.org/ref/current/maven-core/lifecycles.html#clean_Lifecycle -->
+        <plugin>
+          <artifactId>maven-clean-plugin</artifactId>
+          <version>3.4.0</version>
+        </plugin>
+        <!-- default lifecycle, jar packaging: see https://maven.apache.org/ref/current/maven-core/default-bindings.html#Plugin_bindings_for_jar_packaging -->
+        <plugin>
+          <artifactId>maven-resources-plugin</artifactId>
+          <version>3.3.1</version>
+        </plugin>
+        <plugin>
+          <artifactId>maven-compiler-plugin</artifactId>
+          <version>3.13.0</version>
+        </plugin>
+        <plugin>
+          <artifactId>maven-surefire-plugin</artifactId>
+          <version>3.3.0</version>
+        </plugin>
+        <plugin>
+          <artifactId>maven-jar-plugin</artifactId>
+          <version>3.4.2</version>
+        </plugin>
+        <plugin>
+          <artifactId>maven-install-plugin</artifactId>
+          <version>3.1.2</version>
+        </plugin>
+        <plugin>
+          <artifactId>maven-deploy-plugin</artifactId>
+          <version>3.1.2</version>
+        </plugin>
+        <!-- site lifecycle, see https://maven.apache.org/ref/current/maven-core/lifecycles.html#site_Lifecycle -->
+        <plugin>
+          <artifactId>maven-site-plugin</artifactId>
+          <version>3.12.1</version>
+        </plugin>
+        <plugin>
+          <artifactId>maven-project-info-reports-plugin</artifactId>
+          <version>3.6.1</version>
+        </plugin>
+      </plugins>
+    </pluginManagement>
+  </build>
+</project>
+
+---------------------------------------------------------------------------------------------------------
+
+💻 Task 2 – Laptop Configuration Printer (Maven + Annotation Only)
+🎯 Objective:
+
+Print laptop configuration using Spring DI annotations only.
+
+⚙️ Requirements:
+
+1. Classes to Create:
+
+➤ Laptop.java
+
+Annotate with @Component
+
+Fields:
+brand (String), processor (String), ram (String)
+
+Initialize values in constructor or setter.
+
+➤ LaptopService.java
+
+Annotate with @Service
+
+Inject Laptop using @Autowired
+
+Method:
+
+public void printLaptopDetails()
+
+
+should print:
+
+Laptop Brand: Dell
+Processor: Intel i7
+RAM: 16GB
+
+Same as Task 1, load context and call service method.
+
+✅ Expected Output:
+Laptop Brand: Dell
+Processor: Intel i7
+RAM: 16GB
+
+
+ANS:
+
+package com.ravi.sbeans;
+
+import org.springframework.stereotype.Component;
+
+public class Laptop {
+	String brand;
+	String processor;
+	String ram;
+	
+	public Laptop(String brand, String processor, String ram) {
+		super();
+		this.brand = brand;
+		this.processor = processor;
+		this.ram = ram;
+	}	
+}
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
+@Component("laptopService")
+public class LaptopService {
+
+	@Autowired
+	Laptop laptop;
+	
+	public void printLaptopDetails() {
+		System.out.println("Laptop Brand: "+laptop.brand);
+		System.out.println("Processor: "+laptop.processor);
+		System.out.println("RAM: "+laptop.ram);
+	}
+}
+
+
+
+
+package com.ravi.cnfg;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+
+import com.ravi.sbeans.Laptop;
+
+@Configuration
+@ComponentScan(basePackages = "com.ravi.sbeans")
+public class AppConfig {
+
+	@Bean
+	Laptop laptop() {
+		Laptop laptop=new Laptop("Dell", "Intel i7", "16 GB");
+		
+		return laptop;
+		
+	}
+}
+
+
+
+
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+import com.ravi.cnfg.AppConfig;
+import com.ravi.sbeans.LaptopService;
+
+public class Main {
+
+	public static void main(String[] args) {
+		AnnotationConfigApplicationContext ac=new AnnotationConfigApplicationContext(AppConfig.class);
+		LaptopService laptopService = ac.getBean(LaptopService.class);
+		
+		laptopService.printLaptopDetails();
+	}
+
+}
+
+
+
+
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>nit</groupId>
+  <artifactId>MavenProj02-LaptopConfigurationPrinter</artifactId>
+  <version>0.0.1-SNAPSHOT</version>
+
+  <name>MavenProj02-LaptopConfigurationPrinter</name>
+  <!-- FIXME change it to the project's website -->
+  <url>http://www.example.com</url>
+
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <maven.compiler.release>21</maven.compiler.release>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>org.junit</groupId>
+        <artifactId>junit-bom</artifactId>
+        <version>5.11.0</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter-api</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <!-- Optionally: parameterized tests support -->
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter-params</artifactId>
+      <scope>test</scope>
+    </dependency>
+    
+    <!-- https://mvnrepository.com/artifact/org.springframework/spring-context-support -->
+<dependency>
+    <groupId>org.springframework</groupId>
+    <artifactId>spring-context-support</artifactId>
+    <version>7.0.0-M1</version>
+</dependency>
+    
+  </dependencies>
+
+  <build>
+    <pluginManagement><!-- lock down plugins versions to avoid using Maven defaults (may be moved to parent pom) -->
+      <plugins>
+        <!-- clean lifecycle, see https://maven.apache.org/ref/current/maven-core/lifecycles.html#clean_Lifecycle -->
+        <plugin>
+          <artifactId>maven-clean-plugin</artifactId>
+          <version>3.4.0</version>
+        </plugin>
+        <!-- default lifecycle, jar packaging: see https://maven.apache.org/ref/current/maven-core/default-bindings.html#Plugin_bindings_for_jar_packaging -->
+        <plugin>
+          <artifactId>maven-resources-plugin</artifactId>
+          <version>3.3.1</version>
+        </plugin>
+        <plugin>
+          <artifactId>maven-compiler-plugin</artifactId>
+          <version>3.13.0</version>
+        </plugin>
+        <plugin>
+          <artifactId>maven-surefire-plugin</artifactId>
+          <version>3.3.0</version>
+        </plugin>
+        <plugin>
+          <artifactId>maven-jar-plugin</artifactId>
+          <version>3.4.2</version>
+        </plugin>
+        <plugin>
+          <artifactId>maven-install-plugin</artifactId>
+          <version>3.1.2</version>
+        </plugin>
+        <plugin>
+          <artifactId>maven-deploy-plugin</artifactId>
+          <version>3.1.2</version>
+        </plugin>
+        <!-- site lifecycle, see https://maven.apache.org/ref/current/maven-core/lifecycles.html#site_Lifecycle -->
+        <plugin>
+          <artifactId>maven-site-plugin</artifactId>
+          <version>3.12.1</version>
+        </plugin>
+        <plugin>
+          <artifactId>maven-project-info-reports-plugin</artifactId>
+          <version>3.6.1</version>
+        </plugin>
+      </plugins>
+    </pluginManagement>
+  </build>
+</project>
+
+----------------------------------------------------------------------------------------------------------
+
+🧮 Task 3 – Order Invoice Generator (Maven + Annotation Only)
+🎯 Objective:
+
+Generate an order invoice using annotation-based dependency injection.
+
+⚙️ Requirements:
+
+1. Classes to Create:
+
+➤ Product.java
+
+Annotate with @Component
+
+Fields: name (String), price (double), quantity (int)
+
+Initialize example values (e.g., Laptop, 50000, 2).
+
+➤ TaxCalculator.java
+
+Annotate with @Component
+
+Method:
+
+public double calculateTax(double amount)
+
+
+returns 18% of amount.
+
+➤ InvoiceService.java
+
+Annotate with @Service
+
+Inject both Product and TaxCalculator using @Autowired
+
+Method:
+
+public void printInvoice()
+
+
+Calculate:
+
+total = price * quantity
+
+tax = taxCalculator.calculateTax(total)
+
+finalAmount = total + tax
+
+Print formatted invoice.
+
+
+Use context to fetch InvoiceService and call method.
+
+✅ Expected Output:
+Invoice:
+Product: Laptop
+Quantity: 2
+Total (before tax): 100000
+Tax: 18000
+Final Amount: 118000
+
+
+ANS:
+
+package com.ravi.sbeans;
+
+public class Product {
+	String name;
+	double price;
+	int quantity;
+	
+	public Product(String name, double price, int quantity) {
+		super();
+		this.name = name;
+		this.price = price;
+		this.quantity = quantity;
+	}	
+}
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
+@Component("TaxCalculator")
+public class TaxCalculator {
+	@Autowired
+	Product product;
+	
+	public double calculateTax(double amount) {
+		return (amount*18)/100;
+	}	
+}
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
+@Component("InvoiceService")
+public class InvoiceService {
+
+	@Autowired
+	Product product;
+	@Autowired
+	TaxCalculator taxCalculator;
+	
+	public void printInvoice() {
+		 double total = product.price * product.quantity;
+				double tax = taxCalculator.calculateTax(total);
+				double finalAmount = total + tax;
+				
+				System.out.println("Invoice:");
+				System.out.println("Product: "+product.name);
+				System.out.println("Quantity: "+product.quantity);
+				System.out.println("Total (before tax): "+total);
+				System.out.println("Tax: "+tax);
+				System.out.println("Final Amount: "+finalAmount);
+	}
+}
+
+
+
+
+package com.ravi.cnfg;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+
+import com.ravi.sbeans.Product;
+
+@Configuration
+@ComponentScan(basePackages = "com.ravi.sbeans")
+public class AppConfig {
+
+	@Bean
+	Product product() {
+		Product product=new Product("Laptop", 50000, 2);
+		return product;
+	}
+}
+
+
+
+
+package com.ravi.main;
+
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+import com.ravi.cnfg.AppConfig;
+import com.ravi.sbeans.InvoiceService;
+
+public class Main {
+
+	public static void main(String[] args) {
+		
+		try(AnnotationConfigApplicationContext ac=new AnnotationConfigApplicationContext(AppConfig.class);){
+			InvoiceService invoiceService = ac.getBean(InvoiceService.class);
+			invoiceService.printInvoice();
+		}catch(Exception e) {
+			e.printStackTrace();
+		}	
+	}
+}
+
+
+
+
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>nit</groupId>
+  <artifactId>MavenProj03-OrderInvoiceGenerator</artifactId>
+  <version>0.0.1-SNAPSHOT</version>
+
+  <name>MavenProj03-OrderInvoiceGenerator</name>
+  <!-- FIXME change it to the project's website -->
+  <url>http://www.example.com</url>
+
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <maven.compiler.release>21</maven.compiler.release>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>org.junit</groupId>
+        <artifactId>junit-bom</artifactId>
+        <version>5.11.0</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter-api</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <!-- Optionally: parameterized tests support -->
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter-params</artifactId>
+      <scope>test</scope>
+    </dependency>
+    
+    <!-- https://mvnrepository.com/artifact/org.springframework/spring-context-support -->
+<dependency>
+    <groupId>org.springframework</groupId>
+    <artifactId>spring-context-support</artifactId>
+    <version>7.0.0-M1</version>
+</dependency>
+    
+    
+  </dependencies>
+
+  <build>
+    <pluginManagement><!-- lock down plugins versions to avoid using Maven defaults (may be moved to parent pom) -->
+      <plugins>
+        <!-- clean lifecycle, see https://maven.apache.org/ref/current/maven-core/lifecycles.html#clean_Lifecycle -->
+        <plugin>
+          <artifactId>maven-clean-plugin</artifactId>
+          <version>3.4.0</version>
+        </plugin>
+        <!-- default lifecycle, jar packaging: see https://maven.apache.org/ref/current/maven-core/default-bindings.html#Plugin_bindings_for_jar_packaging -->
+        <plugin>
+          <artifactId>maven-resources-plugin</artifactId>
+          <version>3.3.1</version>
+        </plugin>
+        <plugin>
+          <artifactId>maven-compiler-plugin</artifactId>
+          <version>3.13.0</version>
+        </plugin>
+        <plugin>
+          <artifactId>maven-surefire-plugin</artifactId>
+          <version>3.3.0</version>
+        </plugin>
+        <plugin>
+          <artifactId>maven-jar-plugin</artifactId>
+          <version>3.4.2</version>
+        </plugin>
+        <plugin>
+          <artifactId>maven-install-plugin</artifactId>
+          <version>3.1.2</version>
+        </plugin>
+        <plugin>
+          <artifactId>maven-deploy-plugin</artifactId>
+          <version>3.1.2</version>
+        </plugin>
+        <!-- site lifecycle, see https://maven.apache.org/ref/current/maven-core/lifecycles.html#site_Lifecycle -->
+        <plugin>
+          <artifactId>maven-site-plugin</artifactId>
+          <version>3.12.1</version>
+        </plugin>
+        <plugin>
+          <artifactId>maven-project-info-reports-plugin</artifactId>
+          <version>3.6.1</version>
+        </plugin>
+      </plugins>
+    </pluginManagement>
+  </build>
+</project>

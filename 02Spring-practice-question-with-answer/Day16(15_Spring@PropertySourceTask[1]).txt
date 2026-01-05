@@ -1,0 +1,583 @@
+Question 1:
+------------------
+Create a Spring-based Java application that reads configuration values from an external properties
+ file using the @PropertySource annotation and injects them into a component class.(through maven)
+
+📁 Task Requirements
+
+You are required to complete the following steps:
+
+Create a Properties File
+
+Name: config.properties
+
+Contents:
+
+app.name=MySpringApp
+app.version=1.0.0
+app.description=This is a demo Spring Core application.
+app.author=John Doe
+app.contactEmail=support@myspringapp.com
+app.maxUsers=100
+
+
+
+Create a Configuration Class
+
+Use @Configuration
+
+Enable component scanning with @ComponentScan
+
+Load the properties file using @PropertySource("classpath:config.properties")
+
+Create a Component Class (AppConfig)
+
+Annotate with @Component
+
+Inject the properties using @Value:
+
+Add a method called printAppDetails() that prints all values.
+
+Create a Main Class (AppMain)
+
+Use AnnotationConfigApplicationContext to load the Spring context.
+
+Retrieve the AppConfig bean and call the printAppDetails() method.
+
+
+ANS:
+
+app.name=MySpringApp
+app.version=1.0.0
+app.description=This is a demo Spring Core application.
+app.author=John Doe
+app.contactEmail=support@myspringapp.com
+app.maxUsers=100
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+@Component("application")
+public class Application {
+
+	@Value("${app.name}")
+	private String name;
+	
+	@Value("${app.version}")
+	private String version;
+	
+	@Value("${app.description}")
+	private String description;
+	
+	@Value("${app.author}")
+	private String author;
+	
+	@Value("${app.contactEmail}")
+	private String contactEmail;
+	
+	@Value("${app.maxUsers}")
+	private int maxUsers;
+
+	@Override
+	public String toString() {
+		return "Application [name=" + name + ", version=" + version + ", description=" + description + ", author="
+				+ author + ", contactEmail=" + contactEmail + ", maxUsers=" + maxUsers + "]";
+	}
+	
+	
+}
+
+
+
+
+package com.ravi.cnfg;
+
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.PropertySource;
+
+@Configuration
+@ComponentScan(basePackages = "com.ravi.sbeans")
+@PropertySource("com/ravi/commons/config.properties")
+public class AppConfig {
+
+}
+
+
+
+
+
+package com.ravi.main;
+
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+import com.ravi.cnfg.AppConfig;
+import com.ravi.sbeans.Application;
+
+public class Main {
+
+	public static void main(String[] args) {
+		try(AnnotationConfigApplicationContext ac=new AnnotationConfigApplicationContext(AppConfig.class);){
+			Application application = ac.getBean(Application.class);
+			System.out.println(application);
+		}catch(Exception e) {
+			e.printStackTrace();
+		}
+
+	}
+
+}
+
+---------------------------------------------------------------------------------------------------------------------
+Question-2
+-----------------------
+✅ Task: Spring Application to Load Library Configuration
+🧩 Objective:
+
+Create a Spring-based Maven Java application that simulates a Library system. Load library configuration values from an external .properties file using @PropertySource, and inject them into a Library class using @Value.
+
+📁 Task Requirements
+
+You are required to complete the following steps:
+
+✅ Step 1: Create the Properties File
+
+File Name: library.properties
+
+Contents:
+
+library.name=Central City Library
+library.location=Downtown Avenue, Central City
+library.maxBooks=5000
+library.openingHours=9 AM to 6 PM
+library.closedOn=Sunday
+library.contactEmail=contact@centrallibrary.com
+
+✅ Step 2: Create the Configuration Class
+
+Class Name: AppConfig
+
+Annotate with:
+
+@Configuration
+
+@ComponentScan("com.example.library")
+
+@PropertySource("classpath:library.properties")
+
+✅ Step 3: Create the Component Class
+
+Class Name: Library
+
+Annotate with @Component
+
+Use @Value to inject the following values:
+
+Property Key	Variable Name
+library.name	name
+library.location	location
+library.maxBooks	maxBooks (int)
+library.openingHours	openingHours
+library.closedOn	closedOn
+library.contactEmail	contactEmail
+
+Add a method: displayLibraryInfo() to print all values in a readable format.
+
+✅ Step 4: Create the Main Class
+
+Class Name: MainApp
+
+Use AnnotationConfigApplicationContext to:
+
+Load Spring context from AppConfig
+
+Retrieve Library bean
+
+Call displayLibraryInfo()
+
+🧪 Expected Output
+Library Name: Central City Library
+Location: Downtown Avenue, Central City
+Max Books: 5000
+Opening Hours: 9 AM to 6 PM
+Closed On: Sunday
+Contact Email: contact@centrallibrary.com
+
+
+ANS:
+
+library.name=Central City Library
+library.location=Downtown Avenue, Central City
+library.maxBooks=5000
+library.openingHours=9 AM to 6 PM
+library.closedOn=Sunday
+library.contactEmail=contact@centrallibrary.com
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+@Component("library")
+public class Library {
+
+	@Value("${library.name}")
+	private String name;
+	
+	@Value("${library.location}")
+	private String location;
+	
+	@Value("${library.maxBooks}")
+	private int maxBooks;
+	
+	@Value("${library.openingHours}")
+	private String openingHours;
+	
+	@Value("${library.closedOn}")
+	private String closedOn;
+	
+	
+	@Value("${library.contactEmail}")
+	private String contactEmail;
+
+	
+	
+	public void displayLibraryInfo() {
+		System.out.println("Library Name: "+name);
+		System.out.println("Location: "+location);
+		System.out.println("Max Books: "+maxBooks);
+		System.out.println("Opening Hours: "+openingHours);
+		System.out.println("Closed On: "+closedOn);
+		System.out.println("Contact Email: "+contactEmail);
+	}
+
+//	@Override
+//	public String toString() {
+//		return "Library [name=" + name + ", location=" + location + ", maxBooks=" + maxBooks + ", openingHours="
+//				+ openingHours + ", closedOn=" + closedOn + ", contactEmail=" + contactEmail + "]";
+//	}
+	
+	
+}
+
+
+
+
+package com.ravi.cnfg;
+
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.PropertySource;
+
+@Configuration
+@ComponentScan(basePackages = "com.ravi.sbeans")
+@PropertySource("com/ravi/commons/library.properties")
+public class AppConfig {
+
+}
+
+
+
+
+
+package com.ravi.main;
+
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+import com.ravi.cnfg.AppConfig;
+import com.ravi.sbeans.Library;
+
+public class Main {
+
+	public static void main(String[] args) {
+		try(AnnotationConfigApplicationContext ac=new AnnotationConfigApplicationContext(AppConfig.class);){
+			Library library = ac.getBean(Library.class);
+			library.displayLibraryInfo();
+			//System.out.println(library);
+		}catch(Exception e) {
+			e.printStackTrace();
+		}
+
+	}
+
+}
+
+---------------------------------------------------------------------------------------------------------------------------------
+Question-3
+------------------
+📝 Task Assignment: Dynamic Shipping Cost Calculator Using Strategy Design Pattern in Spring Core
+
+Implement a Dynamic Shipping Cost System using the Strategy Design Pattern and Spring Core
+
+🎯 Objective
+
+Design and implement a flexible shipping cost calculator for a logistics company. The system should dynamically switch between different shipping strategies (Air, Sea, and Road) at runtime using the Strategy Design Pattern, managed by Spring Core.
+
+The configuration (such as base cost and per-kg rate) should be externalized using a .properties file and injected using Spring’s @Value and @PropertySource.
+
+🧩 Functional Requirements
+
+You are required to:
+
+1. Create a Property File
+
+File name: shipping.properties
+
+Contents:
+
+shipping.air.base=100
+shipping.air.perKg=10
+
+shipping.sea.base=50
+shipping.sea.perKg=5
+
+shipping.road.base=30
+shipping.road.perKg=7
+
+2. Define the Strategy Interface
+
+Create an interface named ShippingStrategy:
+
+public interface ShippingStrategy {
+    double calculateCost(double weight);
+}
+
+3. Implement the Strategy Classes
+
+Create three classes, each implementing ShippingStrategy:
+
+Class Name	Bean Name	Reads Properties From
+AirShipping	"air"	shipping.air.base, shipping.air.perKg
+SeaShipping	"sea"	shipping.sea.base, shipping.sea.perKg
+RoadShipping	"road"	shipping.road.base, shipping.road.perKg
+
+Each class should:
+
+Be annotated with @Component("<beanName>")
+
+Use @Value to inject base and perKg
+
+Implement calculateCost(weight) using:
+
+cost = base + perKg * weight
+
+4. Create the Service Layer
+
+Create a class ShippingService annotated with @Component
+
+Inject Map<String, ShippingStrategy> into the constructor
+
+Implement the method:
+
+public double getShippingCost(String type, double weight)
+
+
+This method should:
+
+Retrieve the correct strategy by type (e.g., "air", "sea", "road")
+
+Delegate to calculateCost(...)
+
+Handle invalid types with a suitable exception
+
+5. Configure Spring
+
+Create a Java-based Spring configuration class AppConfig:
+
+
+6. Create the Main Application
+
+In a class MainApp, demonstrate the solution:
+
+Load Spring context using AnnotationConfigApplicationContext
+
+Retrieve the ShippingService bean
+
+Call the getShippingCost(...) method with:
+
+"air", "sea", and "road"
+
+A weight of 5.0
+
+Print the results
+
+🧪 Expected Console Output
+Air Shipping Cost: 150.0
+Sea Shipping Cost: 75.0
+Road Shipping Cost: 65.0
+
+
+
+ANS:
+
+
+shipping.air.base=100
+shipping.air.perKg=10
+
+shipping.sea.base=50
+shipping.sea.perKg=5
+
+shipping.road.base=30
+shipping.road.perKg=7
+
+
+
+
+package com.ravi.sbeans;
+
+public interface ShippingStrategy {
+	 double calculateCost(double weight);
+}
+
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+@Component("airShipping")
+public class AirShipping implements ShippingStrategy{
+
+	@Value("${shipping.air.base}")
+	private int base;
+	
+	@Value("${shipping.air.perKg}")
+	private int perKg;
+	
+	@Override
+	public double calculateCost(double weight) {
+	
+		return base+(perKg*weight);
+	}
+
+}
+
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+@Component("seaShipping")
+public class SeaShipping implements ShippingStrategy{
+
+	@Value("${shipping.sea.base}")
+	private int base;
+	
+	@Value("${shipping.sea.perKg}")
+	private int perKg;
+	
+	@Override
+	public double calculateCost(double weight) {
+		
+		return base+(perKg*weight);
+	}
+
+}
+
+
+
+
+
+package com.ravi.sbeans;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
+@Component("roadShipping")
+public class RoadShipping implements ShippingStrategy{
+
+	@Value("${shipping.road.base}")
+	private int base;
+	
+	@Value("${shipping.road.perKg}")
+	private int perKg;
+	
+	@Override
+	public double calculateCost(double weight) {
+		
+		return base+(perKg*weight);
+	}
+
+}
+
+
+
+
+
+package com.ravi.sbeans;
+
+import java.util.Map;
+
+import org.springframework.stereotype.Component;
+
+@Component("ShippingService")
+public class ShippingService {
+
+	Map<String, ShippingStrategy> map;
+
+	public ShippingService(Map<String, ShippingStrategy> map) {
+		super();
+		this.map = map;
+	}
+	
+	public double getShippingCost(String type, double weight) {
+		
+		System.out.print(type+" cost :");
+		ShippingStrategy shippingStrategy = map.get(type);
+		return shippingStrategy.calculateCost(weight);
+	}
+}
+
+
+
+
+
+package com.ravi.cnfg;
+
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.PropertySource;
+
+@Configuration
+@ComponentScan(basePackages = "com.ravi.sbeans")
+@PropertySource("com/ravi/commons/shipping.properties")
+public class AppConfig {
+
+}
+
+
+
+
+package com.ravi.main;
+
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+import com.ravi.cnfg.AppConfig;
+import com.ravi.sbeans.ShippingService;
+
+public class MainApp {
+
+	public static void main(String[] args) {
+		try(AnnotationConfigApplicationContext ac=new AnnotationConfigApplicationContext(AppConfig.class);){
+			ShippingService shippingService = ac.getBean(ShippingService.class);
+			double shippingCost = shippingService.getShippingCost("airShipping", 5.0);
+			System.out.println(shippingCost);
+		}catch(Exception e) {
+			e.printStackTrace();
+		}
+	}
+}

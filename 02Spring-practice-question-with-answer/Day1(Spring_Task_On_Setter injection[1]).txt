@@ -1,0 +1,381 @@
+Q1)
+You are tasked with developing a Spring Core application that prints the current date using setter-based dependency injection. The application will make use of LocalDate (a predefined class in Java) to demonstrate the setter injection of a LocalDate object.
+
+Requirements:
+DatePrinter Class:
+Create a DatePrinter class with the following attributes:
+LocalDate currentDate: This will store the current date.
+Implement a setter method setCurrentDate(LocalDate currentDate) to allow for dependency injection using Spring.
+Implement a printDate() method that prints the current date in the format YYYY-MM-DD.
+
+Note:
+------
+Use Xml file to configure Spring bean.
+
+Main Class:
+Create a main class that loads the Spring application context, retrieves the DatePrinter bean, and call printDate().
+
+
+ANS:
+package com.example.demo;
+
+import java.time.LocalDate;
+
+public class DatePrinter {
+	LocalDate currentDate;
+
+	public void setCurrentDate(LocalDate currentDate) {
+		this.currentDate = currentDate;
+	}
+	
+	public void printDate() {
+		System.out.println("Current date: "+currentDate);
+	}
+}
+
+
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="
+        http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+    <!-- bean definitions here -->
+    
+    <bean id="ldate" class="java.time.LocalDate" factory-method="now"></bean>
+    
+    <bean id="dp" class="com.example.demo.DatePrinter">
+    <property name="currentDate" ref="ldate"></property>
+    </bean>
+
+</beans>
+
+
+package com.example.demo;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.support.ClassPathXmlApplicationContext;
+
+@SpringBootApplication
+public class CurrentDateUsingSetterInjectionApplication {
+
+	public static void main(String[] args) {
+		ApplicationContext ac=new ClassPathXmlApplicationContext("bean.xml");
+		DatePrinter dateprinter = (DatePrinter)ac.getBean("dp");
+		dateprinter.printDate();
+	}
+}
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+Q2)
+
+You are tasked with developing a Spring Core application that generates a wish message based on the current time of day using setter-based dependency injection. The application should use LocalDateTime to determine whether to send a "Good Morning", "Good Afternoon", or "Good Evening" message.
+
+Requirements:
+WishMessageGenerator Class:
+Create a WishMessageGenerator class with the following attributes:
+LocalDateTime currentDateTime: This will store the current date and time.
+Implement a setter method for currentDateTime to allow for dependency injection using Spring.
+
+Implement a generateWishMessage() method that returns:
+"Good Morning" if the time is before 12 PM.
+"Good Afternoon" if the time is between 12 PM and 6 PM.
+"Good Evening" if the time is after 6 PM.
+
+Note:
+------
+Use Xml file to configure Spring bean.
+
+
+Main Class:
+Create a main class that loads the Spring application context, retrieves the WishMessageGenerator bean, and prints the wish message based on the current time.
+
+Expected Output:
+If the current time is before 12 PM:
+	Good Morning
+If the current time is between 12 PM and 6 PM:
+	Good Afternoon
+If the current time is after 6 PM:
+	Good Evening
+
+ANS:
+package com.example.demo;
+
+import java.time.LocalDateTime;
+
+public class WishMessageGenerator {
+	LocalDateTime currentDateTime;
+
+	public void setCurrentDateTime(LocalDateTime currentDateTime) {
+		this.currentDateTime = currentDateTime;
+	}
+	
+	public String generateWishMessage() {
+		if(currentDateTime.getHour()<12)
+		{
+			return "Good Morning";
+		}
+		else if(currentDateTime.getHour()>=12 && currentDateTime.getHour()<18)
+		{
+			return "Good Afternoon";
+		}
+		else
+		{
+			return "Good evening";
+		}
+	}
+}
+
+
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="
+        http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+    <!-- bean definitions here -->
+    <bean id="ldate" class="java.time.LocalDateTime" factory-method="now"></bean>
+    
+    <bean id="wmg" class="com.example.demo.WishMessageGenerator">
+    <property name="currentDateTime" ref="ldate"></property>
+    </bean>
+</beans>
+
+
+
+package com.example.demo;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.support.ClassPathXmlApplicationContext;
+
+@SpringBootApplication
+public class WishMessageGeneratorUsingSetterInjectionApplication {
+
+	public static void main(String[] args) {
+		ApplicationContext ac=new ClassPathXmlApplicationContext("bean.xml");
+		WishMessageGenerator wishmessagegenerator = (WishMessageGenerator)ac.getBean("wmg");
+		System.out.println(wishmessagegenerator.generateWishMessage());
+	}
+}
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+Q3)
+------
+ DiscountCalculator Using Setter Injection in Spring
+You are tasked with developing a Spring Core application that calculates discounts based on a product's price and the day of the week using setter-based dependency injection. The discount rate will change based on whether it's a weekday or weekend.
+
+Requirements:
+DiscountCalculator Class:
+Create a DiscountCalculator class with the following attributes:
+LocalDate currentDate: This will store the current date.
+double price: This will store the product price.
+Implement setter methods for currentDate and price to allow for dependency injection using Spring.
+Implement a calculateDiscount() method that returns:
+A 10% discount if the day is a weekday (Monday to Friday).
+A 20% discount if the day is a weekend (Saturday or Sunday).
+
+Note:
+------
+Use Xml file to configure Spring bean.
+
+
+Main Class:
+Create a main class that loads the Spring application context, retrieves the DiscountCalculator bean, and prints the discounted price based on the day of the week.
+
+Expected Output:
+If the current day is a weekday (e.g., Tuesday) and the price is 100:
+	Discounted Price: 90.0 (10% discount applied)
+
+If the current day is a weekend (e.g., Saturday) and the price is 100:
+	Discounted Price: 80.0 (20% discount applied)
+
+ANS:
+
+package com.example.demo;
+
+import java.time.LocalDate;
+
+public class DiscountCalculator {
+	LocalDate currentDate;
+	double price;
+	
+	public void setCurrentDate(LocalDate currentDate) {
+		this.currentDate = currentDate;
+	}
+	public void setPrice(double price) {
+		this.price = price;
+	}
+	
+	public double calculateDiscount()
+	{
+		double discountedPrice;
+		if(currentDate.getDayOfWeek().equals("Saturday") || currentDate.getDayOfWeek().equals("Sunday"))
+		{
+			System.out.println("Day of the Week is :"+currentDate.getDayOfWeek());
+			System.out.println("Price is :"+price);
+			
+			discountedPrice=price-(price*0.2);
+			return discountedPrice;
+		}
+		else
+		{
+			System.out.println("Day of the Week is :"+currentDate.getDayOfWeek());
+			System.out.println("Price is :"+price);
+			
+			discountedPrice=price-(price*0.1);
+			return discountedPrice;
+		}
+	}
+}
+
+
+
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="
+        http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+    <!-- bean definitions here -->
+	<bean id="ldate" class="java.time.LocalDate" factory-method="now"></bean>
+	
+	<bean id="dc" class="com.example.demo.DiscountCalculator">
+	<property name="currentDate" ref="ldate"></property>
+	<property name="price" value="100"></property>
+	</bean>
+</beans>
+
+
+package com.example.demo;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.support.ClassPathXmlApplicationContext;
+
+@SpringBootApplication
+public class DiscountCalculatorUsingSetterInjectionApplication {
+
+	public static void main(String[] args) {
+		ApplicationContext ac=new ClassPathXmlApplicationContext("bean.xml");
+		DiscountCalculator discountcalculator = (DiscountCalculator)ac.getBean("dc");
+		
+		System.out.println("Discounted price: "+discountcalculator.calculateDiscount());
+	}
+
+}
+
+------------------------------------------------------------------------------------------------
+Q4) ElectricityBillGenerator Using Setter Injection
+🏢 Scenario:
+You are tasked to build a Spring-based application that calculates the electricity bill for households based on unit consumption and fixed rate per unit.
+
+🎯 Objective:
+Use setter injection to provide units consumed and rate per unit. Then calculate the total bill.
+
+🧱 Requirements
+1️.ElectricityBillGenerator Class
+Fields:
+
+int unitsConsumed
+
+double ratePerUnit
+
+Setters: for both fields
+
+Method:
+
+double generateBill()
+
+Logic: bill = unitsConsumed * ratePerUnit
+
+⚙️ Configuration
+Use XML configuration and inject values via <property> tag.
+
+🧪 Expected Output
+For: units = 250, rate = 6.5
+Total Electricity Bill: 1625.0
+
+
+ANS:
+
+package com.example.demo;
+
+public class ElectricityBillGenerator {
+	int unitsConsumed;
+	double ratePerUnit;
+	
+	public void setUnitsConsumed(int unitsConsumed) {
+		this.unitsConsumed = unitsConsumed;
+	}
+	
+	public void setRatePerUnit(double ratePerUnit) {
+		this.ratePerUnit = ratePerUnit;
+	}
+	
+	public double generateBill() {
+		double bill=unitsConsumed * ratePerUnit;
+		
+		return bill;
+
+	}
+}
+
+
+
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="
+        http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+    <!-- bean definitions here -->
+    
+    <bean id="ebg" class="com.example.demo.ElectricityBillGenerator">
+    <property name="unitsConsumed" value="250"></property>
+    <property name="ratePerUnit" value="6.5"></property>
+    </bean>
+
+</beans>
+
+
+
+package com.example.demo;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.support.ClassPathXmlApplicationContext;
+
+@SpringBootApplication
+public class ElectricityBillGeneratorUsingSetterInjectionApplication {
+
+	public static void main(String[] args) {
+		ApplicationContext ac=new ClassPathXmlApplicationContext("bean.xml");
+		ElectricityBillGenerator electricitybillgenerator = ac.getBean(ElectricityBillGenerator.class);
+		
+		System.out.println("Total Electricity Bill: "+electricitybillgenerator.generateBill());
+	}
+}
+
+
+============================================================================================================================================================
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

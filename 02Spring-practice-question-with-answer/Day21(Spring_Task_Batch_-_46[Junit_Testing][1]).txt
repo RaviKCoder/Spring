@@ -1,0 +1,278 @@
+Scenario 1: 
+--------------
+Product Price Calculator (Spring Component + JUnit)
+Scenario
+
+A retail store application needs a utility to calculate product prices with tax.
+
+Requirements
+
+Create a Spring component class PriceCalculator.
+
+Methods:
+
+calculateFinalPrice(double basePrice, double taxPercentage)
+
+Returns basePrice + (basePrice * taxPercentage / 100)
+
+If basePrice < 0 or tax < 0 → throw IllegalArgumentException
+
+isDiscountApplicable(double amount)
+
+Return true if amount ≥ 500
+
+Else return false
+
+JUnit Tests
+
+Write test cases for:
+
+Valid price calculations
+
+Negative base price (expect exception)
+
+Tax zero
+
+Discount applicable / not applicable
+
+ANS:
+
+package com.ravi.service;
+
+public class PriceCalculator {
+	
+	public double calculateFinalPrice(double basePrice, double taxPercentage){
+		if(basePrice<=0 || taxPercentage<0) {
+			throw new IllegalArgumentException("Invalid basePrice or taxpercentage");
+		}
+		
+		return basePrice + (basePrice * taxPercentage / 100);	
+	}
+	
+	public boolean isDiscountApplicable(double amount){
+		
+		return amount>=500;
+		
+		
+	}
+
+}
+
+
+
+
+
+package com.ravi.test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import com.ravi.service.PriceCalculator;
+
+public class PriceCalculatorTest {
+	
+	public static PriceCalculator pc;
+	
+	@BeforeAll
+	public static void  setUpOnce() {
+		System.out.println("PriceCalculatorTest.setUpOnce()");
+		pc=new PriceCalculator();
+	}
+	
+	@BeforeEach
+	public void beforeTest() {
+		System.out.println("PriceCalculatorTest.beforeTest()");
+	}
+	
+	
+	@Test
+	public void testWithValid() {
+		System.out.println("PriceCalculatorTest.testWithValid()");
+		double basePrice=500.0;
+		double taxPercentage=10.0;
+		double expected=550.0;
+		double actual = pc.calculateFinalPrice(basePrice, taxPercentage);
+		assertEquals(expected, actual);
+	}
+	
+	@Test
+	public void testWithInvalid() {
+		System.out.println("PriceCalculatorTest.testWithInvalid()");
+		double basePrice=-500.0;
+		double taxPercentage=10.0;
+		assertThrows(IllegalArgumentException.class, ()->{
+			pc.calculateFinalPrice(basePrice, taxPercentage);
+		});
+	}
+	
+	@Test
+	public void testWithDiscountApplicable() {
+		System.out.println("PriceCalculatorTest.testWithDiscountApplicable()");
+		double amount=550;
+		assertTrue(pc.isDiscountApplicable(amount));
+	}
+	
+	@Test
+	public void testWithDiscountNotApplicable() {
+		System.out.println("PriceCalculatorTest.testWithDiscountNotApplicable()");
+		double amount=400;
+		assertFalse(pc.isDiscountApplicable(amount));
+	}
+	
+	
+	
+	
+	@AfterEach
+	public void afterTest() {
+		System.out.println("PriceCalculatorTest.afterTest()");
+	}
+	
+	@AfterAll
+	
+	public static void tearDownOnce() {
+		System.out.println("PriceCalculatorTest.tearDownOnce()");
+		pc=null;
+	}
+	
+}
+
+
+
+
+
+Scenario 2: 
+---------------
+Employee Validation Service
+Scenario
+
+HR module requires a validator to check employee data.
+
+Class: EmployeeValidator
+Methods:
+
+isValidName(String name)
+
+Return true if:
+
+not null
+
+not empty
+
+contains only alphabets
+
+isValidSalary(double salary)
+
+Salary must be >= 10000
+
+Else return false
+
+JUnit Tests
+
+Test:
+
+Valid and invalid names
+
+Null name
+
+Salary below and above 10000
+
+
+ANS:
+
+package com.ravi.service;
+
+public class EmployeeValidator {
+	public boolean isValidName(String name) {
+	    if (name == null || name.trim().isEmpty()) {
+	        return false;
+	    }else {
+	    	return true;
+	    }    
+	}
+	
+	public boolean isValidSalary(double salary) {
+		if(salary>=10000.0) {
+			return true;
+		}
+		return false;
+	}
+}
+
+
+
+
+package com.ravi.test;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import com.ravi.service.EmployeeValidator;
+
+public class EmployeeValidatorTest {
+	
+	public static EmployeeValidator ev;
+	
+	@BeforeAll
+	public static void setUpOnce() {
+		System.out.println("EmployeeValidatorTest.setUpOnce()");
+		ev=new EmployeeValidator();
+	}
+	
+	@BeforeEach
+	public void setUp() {
+		System.out.println("EmployeeValidatorTest.setUp()");
+	}
+	
+	@Test
+	public void testIsValidNameWithValid() {
+		System.out.println("EmployeeValidatorTest.testWithValid()");
+		String name="Ravi";
+		assertTrue(ev.isValidName(name));
+	}
+	
+	@Test
+	public void testIsValidNameWithInvalid() {
+		System.out.println("EmployeeValidatorTest.testWithInvalid()");
+		String name=null;
+		assertFalse(ev.isValidName(name));
+	}
+	
+	@Test
+	public  void testIsValidSalaryWithValid() {
+		System.out.println("EmployeeValidatorTest.testIsValidSalaryWithValid()");
+		double salary=15000.0;
+		assertTrue(ev.isValidSalary(salary));
+	}
+	
+	@Test
+	public  void testIsValidSalaryWithInValid() {
+		System.out.println("EmployeeValidatorTest.testIsValidSalaryWithInValid()");
+		double salary=9000.0;
+		assertFalse(ev.isValidSalary(salary));
+	}
+	
+	@AfterEach
+	public void tearDown() {
+		System.out.println("EmployeeValidatorTest.tearDown()");
+	}
+	
+	@AfterAll
+	public static void tearDownOnce() {
+		System.out.println("EmployeeValidatorTest.tearDownOnce()");
+		ev=null;
+	}
+}
